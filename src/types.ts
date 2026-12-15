@@ -22,6 +22,11 @@ export type VectorEffectType =
   | 'heart-break'
   | 'none';
 
+export type SceneRenderMode =
+  | 'hybrid-video'
+  | 'static-image'
+  | 'procedural-stickman';
+
 export interface CaptionCue {
   text: string;
   startFrame: number;
@@ -31,6 +36,12 @@ export interface CaptionCue {
 export interface PreparedScene {
   id: string;
   index: number;
+  renderMode?: SceneRenderMode;
+  visualStyle?: string;
+  narratorGender?: string;
+  characterAnchor?: string;
+  secondaryCharacterAnchor?: string;
+  flowImagePrompt?: string;
   imageFile?: string;
   imagePath: string;
   videoFile?: string;
@@ -54,6 +65,10 @@ export interface PreparedScene {
 export interface EpisodeInputProps {
   episodeId: string;
   title?: string;
+  visualStyle?: string;
+  narratorGender?: string;
+  characterAnchor?: string;
+  secondaryCharacterAnchor?: string;
   fps: number;
   width: number;
   height: number;

@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - 'episodes/**/episode.json'
       - 'episodes/**/*.png'
       - 'episodes/**/*.mp4'
   workflow_dispatch:

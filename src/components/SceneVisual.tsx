@@ -12,12 +12,17 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type {AnimPresetType, MotionType, PreparedScene} from '../types';
+import {StickmanRig} from './StickmanRig';
 import {VectorEffectsOverlay} from './VectorEffectsOverlay';
 
 interface SceneVisualProps {
   scene: PreparedScene;
   outgoingFadeFrames?: number;
   previousMotion?: MotionType;
+  episodeVisualStyle?: string;
+  episodeNarratorGender?: string;
+  episodeCharacterAnchor?: string;
+  episodeSecondaryCharacterAnchor?: string;
 }
 
 // Shot-Director custom cubic-bezier rig inertia curves
@@ -125,6 +130,10 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
   scene,
   outgoingFadeFrames = 0,
   previousMotion,
+  episodeVisualStyle,
+  episodeNarratorGender,
+  episodeCharacterAnchor,
+  episodeSecondaryCharacterAnchor,
 }) => {
   const localFrame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -301,9 +310,152 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     );
   }
 
-  // 5. Branch B: Energetic 2D Vector / Stickman Scene Motion Engine
+  // 5. Branch B (Procedural Stickman): When visualStyle === "stickman" and no image/video file is provided
+  const imageSrc = (scene.imageFile || scene.imagePath || '').trim();
+  const effectiveVisualStyle = (
+    scene.visualStyle ??
+    episodeVisualStyle ??
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const isProceduralStickman =
+    !imageSrc &&
+    (scene.renderMode === 'procedural-stickman' ||
+      effectiveVisualStyle === 'stickman');
+
+  if (isProceduralStickman) {
+    let stickmanCamScale = 1.0;
+    let stickmanCamX = 0;
+    let stickmanCamY = 0;
+    let stickmanCamRot = 0;
+
+    if (activePreset === 'impact-slam') {
+      stickmanCamScale =
+        localFrame <= 8
+          ? interpolate(localFrame, [0, 8], [1.15, 1.0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+              easing: SLAM_SNAP_BEZIER,
+            })
+          : 1.0;
+      const shakeDecay =
+        localFrame < 12
+          ? interpolate(localFrame, [0, 12], [1, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            })
+          : 0;
+      stickmanCamX = Math.sin(localFrame * 2.9) * 14 * shakeDecay * lateralBias;
+      stickmanCamY = Math.cos(localFrame * 3.7) * 10 * shakeDecay;
+      stickmanCamRot =
+        Math.sin(localFrame * 2.3) * 0.9 * shakeDecay * lateralBias;
+      if (shakeDecay > 0) {
+        stickmanCamScale = Math.max(stickmanCamScale, 1.035);
+      }
+    } else if (activePreset === 'dramatic-zoom') {
+      const p = computeSealedMoveProgress(
+        localFrame,
+        totalFrames,
+        DOLLY_PUSH_BEZIER
+      );
+      stickmanCamScale = interpolate(p, [0, 1], [1.0, 1.09]);
+      stickmanCamY = interpolate(p, [0, 1], [0, -14]);
+    } else if (activePreset === 'panic-shake') {
+      const p = computeSealedMoveProgress(
+        localFrame,
+        totalFrames,
+        DOLLY_PUSH_BEZIER
+      );
+      stickmanCamScale = interpolate(p, [0, 1], [1.02, 1.08]);
+      stickmanCamX = Math.sin(localFrame * 2.2) * 3.5;
+      stickmanCamY = Math.cos(localFrame * 2.6) * 3.0;
+    } else if (activePreset === 'whip-pan') {
+      const whipSpring = spring({
+        frame: localFrame,
+        fps,
+        config: {damping: 11, stiffness: 235, mass: 0.58},
+      });
+      stickmanCamScale = 1.06;
+      stickmanCamX = (1 - whipSpring) * -lateralBias * 58;
+    }
+
+    const stickmanTransform =
+      stickmanCamScale !== 1 ||
+      stickmanCamX !== 0 ||
+      stickmanCamY !== 0 ||
+      stickmanCamRot !== 0
+        ? `translate3d(${stickmanCamX.toFixed(2)}px, ${stickmanCamY.toFixed(
+            2
+          )}px, 0) rotate(${stickmanCamRot.toFixed(
+            3
+          )}deg) scale(${stickmanCamScale.toFixed(4)})`
+        : undefined;
+
+    const localSpeakingStart = Math.max(
+      0,
+      scene.narrationStartFrame - scene.startFrame
+    );
+
+    return (
+      <AbsoluteFill
+        style={{
+          opacity,
+          overflow: 'hidden',
+          backgroundColor: '#FAF3E8',
+        }}
+      >
+        <AbsoluteFill
+          style={{
+            transform: stickmanTransform,
+            transformOrigin: '50% 44%',
+            filter:
+              activeBlurPx > 0.06
+                ? `blur(${activeBlurPx.toFixed(2)}px)`
+                : undefined,
+            willChange: 'transform',
+          }}
+        >
+          <StickmanRig
+            narration={scene.narration}
+            flowImagePrompt={scene.flowImagePrompt}
+            narratorGender={scene.narratorGender ?? episodeNarratorGender}
+            characterAnchor={scene.characterAnchor ?? episodeCharacterAnchor}
+            secondaryCharacterAnchor={
+              scene.secondaryCharacterAnchor ?? episodeSecondaryCharacterAnchor
+            }
+            animPreset={scene.animPreset}
+            vectorEffect={scene.vectorEffect}
+            sfx={scene.sfx}
+            sceneIndex={scene.index}
+            speakingStartFrame={localSpeakingStart}
+            speakingDurationFrames={scene.narrationDurationFrames}
+          />
+        </AbsoluteFill>
+
+        {impactFlashOpacity > 0.001 && (
+          <AbsoluteFill
+            style={{
+              opacity: impactFlashOpacity,
+              background:
+                'radial-gradient(circle at 50% 44%, rgba(255, 253, 244, 1) 0%, rgba(255, 234, 194, 0.94) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+
+        {/* Procedural 2D Comic Vector Effects Overlay layered directly above StickmanRig */}
+        <VectorEffectsOverlay
+          vectorEffect={scene.vectorEffect}
+          sfx={scene.sfx}
+          sceneIndex={scene.index}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // 6. Branch C: Image-based 2D Vector / Editorial Scene Motion Engine
   // Driven by `scene.animPreset` (falling back smoothly to `scene.motion`)
-  const imageSrc = scene.imageFile || scene.imagePath;
   const phase = scene.index * 1.93;
 
   const transitionScaleSettle =

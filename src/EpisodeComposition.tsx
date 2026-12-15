@@ -14,6 +14,10 @@ import type {EpisodeInputProps} from './types';
 
 export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
   episodeId,
+  visualStyle,
+  narratorGender,
+  characterAnchor,
+  secondaryCharacterAnchor,
   totalDurationFrames,
   bgmPath,
   bgmVolume,
@@ -85,6 +89,10 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
               scene={scene}
               outgoingFadeFrames={nextScene ? nextScene.fadeInFrames : 0}
               previousMotion={prevScene?.motion}
+              episodeVisualStyle={visualStyle}
+              episodeNarratorGender={narratorGender}
+              episodeCharacterAnchor={characterAnchor}
+              episodeSecondaryCharacterAnchor={secondaryCharacterAnchor}
             />
           </Sequence>
         );

@@ -9,6 +9,7 @@ import {ensureBrowser, renderMedia, selectComposition} from '@remotion/renderer'
  * @typedef {'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'subtle-shake'} MotionType
  * @typedef {'bouncy-talk' | 'impact-slam' | 'panic-shake' | 'whip-pan' | 'dramatic-zoom'} AnimPresetType
  * @typedef {'sweat-drops' | 'anger-vein' | 'shock-marks' | 'speed-lines' | 'money-burst' | 'heart-break' | 'none'} VectorEffectType
+ * @typedef {'hybrid-video' | 'static-image' | 'procedural-stickman'} SceneRenderMode
  * @typedef {{ text: string; startFrame: number; endFrame: number }} CaptionCue
  * @typedef {{ cmd: string; prefixArgs: string[] }} TtsRunner
  * @typedef {{ id: string; dir: string }} EpisodeFolder
@@ -867,7 +868,8 @@ function buildSceneCaptions({
 }
 
 /**
- * Scan `episodes/*` and return folders containing `episode.json` AND (`01.png` OR `01.mp4`).
+ * Scan `episodes/*` and return folders containing `episode.json` AND
+ * (`01.png` OR `01.mp4` OR `visualStyle === "stickman"`).
  * @returns {EpisodeFolder[]}
  */
 function discoverReadyEpisodes() {
@@ -901,15 +903,28 @@ function discoverReadyEpisodes() {
     }
 
     const epDir = path.join(EPISODES_DIR, folderName);
-    const hasJson = fs.existsSync(path.join(epDir, 'episode.json'));
+    const jsonPath = path.join(epDir, 'episode.json');
+    const hasJson = fs.existsSync(jsonPath);
     const hasFirstPng = fs.existsSync(path.join(epDir, '01.png'));
     const hasFirstMp4 = fs.existsSync(path.join(epDir, '01.mp4'));
 
-    if (hasJson && (hasFirstPng || hasFirstMp4)) {
+    let isStickmanStyle = false;
+    if (hasJson) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+        isStickmanStyle =
+          typeof parsed?.visualStyle === 'string' &&
+          parsed.visualStyle.trim().toLowerCase() === 'stickman';
+      } catch {
+        isStickmanStyle = false;
+      }
+    }
+
+    if (hasJson && (hasFirstPng || hasFirstMp4 || isStickmanStyle)) {
       ready.push({id: folderName, dir: epDir});
     } else {
       console.log(
-        `[scan] Skipping episodes/${folderName} (requires episode.json AND 01.png or 01.mp4)`
+        `[scan] Skipping episodes/${folderName} (requires episode.json AND 01.png/01.mp4 or visualStyle: "stickman")`
       );
     }
   }
@@ -940,16 +955,20 @@ function stageAllEpisodeMediaFiles(epDir, stageEpDir) {
 }
 
 /**
- * Check for BOTH `<NN>.mp4` and `<NN>.png` for a scene, returning relative `public/` paths.
+ * Check for BOTH `<NN>.mp4` and `<NN>.png` for a scene, returning relative `public/` paths,
+ * or falling back cleanly to `renderMode: "procedural-stickman"` when `visualStyle === "stickman"`
+ * and external image/video files are absent.
  * @param {string} epDir
  * @param {string} stageEpDir
  * @param {string} episodeId
  * @param {Record<string, any>} scene
  * @param {number} sceneIndex
+ * @param {string} [visualStyle]
  * @returns {{
  *   imageFile: string | undefined;
  *   videoFile: string | undefined;
  *   videoDurationFrames: number | undefined;
+ *   renderMode: SceneRenderMode;
  * }}
  */
 function resolveSceneHybridAssets(
@@ -957,7 +976,8 @@ function resolveSceneHybridAssets(
   stageEpDir,
   episodeId,
   scene,
-  sceneIndex
+  sceneIndex,
+  visualStyle = ''
 ) {
   const padded = String(sceneIndex + 1).padStart(2, '0');
 
@@ -1021,6 +1041,18 @@ function resolveSceneHybridAssets(
   }
 
   if (!videoFile && !imageFile) {
+    const isStickman =
+      String(visualStyle || '')
+        .trim()
+        .toLowerCase() === 'stickman';
+    if (isStickman) {
+      return {
+        imageFile: undefined,
+        videoFile: undefined,
+        videoDurationFrames: undefined,
+        renderMode: 'procedural-stickman',
+      };
+    }
     throw new Error(
       `Missing visual asset for scene #${
         sceneIndex + 1
@@ -1028,7 +1060,9 @@ function resolveSceneHybridAssets(
     );
   }
 
-  return {imageFile, videoFile, videoDurationFrames};
+  /** @type {SceneRenderMode} */
+  const renderMode = videoFile ? 'hybrid-video' : 'static-image';
+  return {imageFile, videoFile, videoDurationFrames, renderMode};
 }
 
 /**
@@ -1126,6 +1160,17 @@ async function prepareEpisode({
     throw new Error(`${jsonPath} must contain a non-empty "scenes" array.`);
   }
 
+  const episodeVisualStyle =
+    typeof config.visualStyle === 'string' ? config.visualStyle.trim() : '';
+  const episodeCharacterAnchor =
+    typeof config.characterAnchor === 'string'
+      ? config.characterAnchor.trim()
+      : '';
+  const episodeSecondaryCharacterAnchor =
+    typeof config.secondaryCharacterAnchor === 'string'
+      ? config.secondaryCharacterAnchor.trim()
+      : '';
+
   const episodeNarratorGender =
     typeof config.narratorGender === 'string'
       ? config.narratorGender.trim()
@@ -1134,6 +1179,7 @@ async function prepareEpisode({
     typeof config.voice === 'string' ? config.voice : '',
     episodeNarratorGender
   );
+  const resolvedEpisodeGender = episodeNarratorGender || episodeGender;
   const voice = buildGenderVoiceRotation(
     typeof config.voice === 'string' ? config.voice : '',
     episodeGender
@@ -1183,7 +1229,9 @@ async function prepareEpisode({
   stageAllEpisodeMediaFiles(episode.dir, stageEpDir);
 
   console.log(
-    `\n[episode:${episode.id}] Preparing ${config.scenes.length} scenes (voice: ${voice})...`
+    `\n[episode:${episode.id}] Preparing ${config.scenes.length} scenes (style: ${
+      episodeVisualStyle || 'editorial-2d'
+    }, voice: ${voice})...`
   );
 
   const preparedScenes = [];
@@ -1194,9 +1242,38 @@ async function prepareEpisode({
     const scene = config.scenes[i] || {};
     const paddedIdx = String(i + 1).padStart(2, '0');
 
-    // 1. Resolve & stage BOTH <NN>.mp4 and <NN>.png into Remotion public/
-    const {imageFile, videoFile, videoDurationFrames} =
-      resolveSceneHybridAssets(episode.dir, stageEpDir, episode.id, scene, i);
+    const sceneVisualStyle =
+      typeof scene.visualStyle === 'string' && scene.visualStyle.trim()
+        ? scene.visualStyle.trim()
+        : episodeVisualStyle;
+    const sceneNarratorGender =
+      typeof scene.narratorGender === 'string' && scene.narratorGender.trim()
+        ? scene.narratorGender.trim()
+        : resolvedEpisodeGender;
+    const sceneCharacterAnchor =
+      typeof scene.characterAnchor === 'string' && scene.characterAnchor.trim()
+        ? scene.characterAnchor.trim()
+        : episodeCharacterAnchor;
+    const sceneSecondaryCharacterAnchor =
+      typeof scene.secondaryCharacterAnchor === 'string' &&
+      scene.secondaryCharacterAnchor.trim()
+        ? scene.secondaryCharacterAnchor.trim()
+        : episodeSecondaryCharacterAnchor;
+    const flowImagePrompt =
+      typeof scene.flowImagePrompt === 'string'
+        ? scene.flowImagePrompt.trim()
+        : '';
+
+    // 1. Resolve & stage <NN>.mp4 / <NN>.png into Remotion public/ (or procedural-stickman mode)
+    const {imageFile, videoFile, videoDurationFrames, renderMode} =
+      resolveSceneHybridAssets(
+        episode.dir,
+        stageEpDir,
+        episode.id,
+        scene,
+        i,
+        sceneVisualStyle
+      );
     const imagePath = imageFile ?? '';
 
     // 2. Narration TTS + exact ffprobe duration
@@ -1213,11 +1290,6 @@ async function prepareEpisode({
       const srtName = `narration_${paddedIdx}.srt`;
       const stagedMp3Path = path.join(stageEpDir, mp3Name);
       const stagedSrtPath = path.join(BUILD_DIR, `${episode.id}_${srtName}`);
-
-      const sceneNarratorGender =
-        typeof scene.narratorGender === 'string' && scene.narratorGender.trim()
-          ? scene.narratorGender.trim()
-          : episodeNarratorGender;
 
       await synthesizeSceneSpeech({
         runner: ttsRunner,
@@ -1248,7 +1320,12 @@ async function prepareEpisode({
         srtContent = fs.readFileSync(stagedSrtPath, 'utf8');
       }
 
-      const assetTag = videoFile ? 'VIDEO' : 'IMG';
+      const assetTag =
+        renderMode === 'procedural-stickman'
+          ? 'STICKMAN'
+          : videoFile
+          ? 'VIDEO'
+          : 'IMG';
       const motionLabel =
         (typeof scene.animPreset === 'string' && scene.animPreset.trim()) ||
         scene.motion ||
@@ -1403,17 +1480,27 @@ async function prepareEpisode({
     preparedScenes.push({
       id: `${episode.id}-scene-${paddedIdx}`,
       index: i,
+      renderMode,
+      visualStyle: sceneVisualStyle,
+      narratorGender: sceneNarratorGender,
+      characterAnchor: sceneCharacterAnchor,
+      secondaryCharacterAnchor: sceneSecondaryCharacterAnchor,
+      flowImagePrompt,
       imageFile,
       imagePath,
       videoFile,
       videoDurationFrames,
-      narration: captionText,
+      narration: captionText || narrationText,
       narrationPath,
       sfx,
       sfxPath,
       sfxVolume,
       motion,
-      ...(animPreset ? {animPreset} : {}),
+      ...(animPreset
+        ? {animPreset}
+        : renderMode === 'procedural-stickman'
+        ? {animPreset: /** @type {AnimPresetType} */ ('bouncy-talk')}
+        : {}),
       vectorEffect,
       startFrame,
       visualDurationFrames,
@@ -1431,6 +1518,10 @@ async function prepareEpisode({
   return {
     episodeId: episode.id,
     title: typeof config.title === 'string' ? config.title : episode.id,
+    visualStyle: episodeVisualStyle,
+    narratorGender: resolvedEpisodeGender,
+    characterAnchor: episodeCharacterAnchor,
+    secondaryCharacterAnchor: episodeSecondaryCharacterAnchor,
     fps: FPS,
     width: WIDTH,
     height: HEIGHT,
@@ -1458,11 +1549,11 @@ async function main() {
   // 1. Ensure procedural fallback SFX & BGM exist
   ensureFallbackAudioAssets();
 
-  // 2. Discover ready episodes (episode.json + 01.png or 01.mp4)
+  // 2. Discover ready episodes (episode.json + 01.png/01.mp4 or visualStyle === "stickman")
   const readyEpisodes = discoverReadyEpisodes();
   if (readyEpisodes.length === 0) {
     console.log(
-      '\n[done] No ready episodes found (each ready folder needs episode.json AND 01.png or 01.mp4).'
+      '\n[done] No ready episodes found (each ready folder needs episode.json AND 01.png/01.mp4, or visualStyle: "stickman").'
     );
     return;
   }
