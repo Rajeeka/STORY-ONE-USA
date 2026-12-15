@@ -3,9 +3,13 @@ import {
   AbsoluteFill,
   Easing,
   Img,
+  Loop,
+  OffthreadVideo,
   interpolate,
+  spring,
   staticFile,
   useCurrentFrame,
+  useVideoConfig,
 } from 'remotion';
 import type {MotionType, PreparedScene} from '../types';
 
@@ -25,6 +29,8 @@ const OPTICAL_DISSOLVE_BEZIER = Easing.bezier(0.37, 0.0, 0.23, 1.0);
 // 9:16 Vertical Portrait Canvas (YouTube Shorts / Reels)
 const FRAME_WIDTH = 1080;
 const FRAME_HEIGHT = 1920;
+
+const IMPACT_SFX_SET = new Set(['vine-boom', 'cash', 'whoosh', 'pop']);
 
 /**
  * Guarantees zero black bars or edge bleed on 1080x1920 vertical frames across
@@ -57,10 +63,9 @@ function computeSafeMinScale({
 
   const translationBase = Math.max(reqLeft, reqRight, reqTop, reqBottom);
   const rotZRad = (Math.abs(rotZDeg) * Math.PI) / 180;
-  // Aspect-aware rotation margin for tall 9:16 (1920/1080 = 1.778) corners
   const rotationMargin = rotZRad * 1.32;
   const perspectiveMargin =
-    Math.abs(rotYDeg) * 0.0065 + Math.abs(rotXDeg) * 0.0065 + 0.014;
+    Math.abs(rotYDeg) * 0.0065 + Math.abs(rotXDeg) * 0.0065 + 0.012;
 
   return translationBase + rotationMargin + perspectiveMargin;
 }
@@ -93,6 +98,7 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
   previousMotion,
 }) => {
   const localFrame = useCurrentFrame();
+  const {fps} = useVideoConfig();
   const totalFrames = Math.max(scene.visualDurationFrames, 2);
   const maxFrame = totalFrames - 1;
 
@@ -106,13 +112,71 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         })
       : 1;
 
-  // 2. Motivated optical rack-focus & momentum handover during transition overlap only
+  // 2. SFX Impact Punch on the first 12 frames for "vine-boom", "cash", "whoosh", or "pop"
+  const normalizedSfx = (scene.sfx ?? scene.sfxPath ?? '')
+    .replace(/^sfx\//i, '')
+    .replace(/\.mp3$/i, '')
+    .trim()
+    .toLowerCase();
+  const hasImpactPunch = IMPACT_SFX_SET.has(normalizedSfx);
+  const lateralBias = scene.index % 2 === 0 ? 1 : -1;
+
+  const impactSpring =
+    hasImpactPunch && localFrame < 12
+      ? spring({
+          frame: localFrame,
+          fps,
+          durationInFrames: 12,
+          config: {
+            damping: 11,
+            stiffness: 320,
+            mass: 0.45,
+          },
+        })
+      : 1;
+
+  const rawImpactScale =
+    hasImpactPunch && localFrame < 12
+      ? interpolate(impactSpring, [0, 1], [1.06, 1.0])
+      : 1.0;
+
+  const impactDecay =
+    hasImpactPunch && localFrame < 12
+      ? interpolate(localFrame, [0, 12], [1, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 0;
+
+  const impactShakeDeg =
+    impactDecay > 0
+      ? Math.sin(localFrame * 2.4) * 0.9 * impactDecay * lateralBias
+      : 0;
+
+  const minShakeSafeScale =
+    1 + ((Math.abs(impactShakeDeg) * Math.PI) / 180) * 1.35;
+  const impactScale = Math.max(rawImpactScale, minShakeSafeScale);
+  const impactTransform =
+    hasImpactPunch && localFrame < 12
+      ? `scale(${impactScale.toFixed(4)}) rotate(${impactShakeDeg.toFixed(3)}deg)`
+      : undefined;
+
+  // Quick 6-frame white/warm impact flash overlay (opacity: 0.22 -> 0)
+  const impactFlashOpacity =
+    hasImpactPunch && localFrame < 6
+      ? interpolate(localFrame, [0, 6], [0.22, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+      : 0;
+
+  // 3. Motivated optical rack-focus handover during transition overlap only
   const incomingBlurPx =
     scene.fadeInFrames > 0
       ? interpolate(
           localFrame,
-          [0, Math.max(1, scene.fadeInFrames * 0.78)],
-          [2.2, 0],
+          [0, Math.max(1, scene.fadeInFrames * 0.75)],
+          [2.0, 0],
           {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
@@ -124,7 +188,7 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
   const outgoingStart = Math.max(0, maxFrame - outgoingFadeFrames);
   const outgoingBlurPx =
     outgoingFadeFrames > 0 && localFrame > outgoingStart
-      ? interpolate(localFrame, [outgoingStart, maxFrame], [0, 1.8], {
+      ? interpolate(localFrame, [outgoingStart, maxFrame], [0, 1.6], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
           easing: OPTICAL_DISSOLVE_BEZIER,
@@ -133,27 +197,90 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
 
   const activeBlurPx = Math.max(incomingBlurPx, outgoingBlurPx);
 
+  // 4. Branch A: Hybrid Animated Video Clip (<NN>.mp4 via OffthreadVideo)
+  if (scene.videoFile) {
+    const loopFrames = Math.max(
+      1,
+      scene.videoDurationFrames ?? scene.visualDurationFrames
+    );
+
+    return (
+      <AbsoluteFill
+        style={{
+          opacity,
+          overflow: 'hidden',
+          backgroundColor: '#000000',
+        }}
+      >
+        <AbsoluteFill
+          style={{
+            transform: impactTransform,
+            transformOrigin: '50% 50%',
+            filter:
+              activeBlurPx > 0.06
+                ? `blur(${activeBlurPx.toFixed(2)}px)`
+                : undefined,
+            willChange: 'transform',
+          }}
+        >
+          <Loop durationInFrames={loopFrames} layout="none">
+            <OffthreadVideo
+              src={staticFile(scene.videoFile)}
+              muted
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+          </Loop>
+        </AbsoluteFill>
+
+        {/* 6-Frame Warm/White SFX Impact Flash Overlay */}
+        {impactFlashOpacity > 0.001 && (
+          <AbsoluteFill
+            style={{
+              opacity: impactFlashOpacity,
+              background:
+                'radial-gradient(circle at 50% 44%, rgba(255, 253, 244, 1) 0%, rgba(255, 234, 194, 0.94) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+        )}
+
+        {/* Subtle Cinematic Dark Edge Vignette */}
+        <AbsoluteFill
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.42) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.48) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // 5. Branch B: Image-only 2.5D Ken Burns Camera Motion (1.08x - 1.18x safe scale)
+  const imageSrc = scene.imageFile || scene.imagePath;
+  const phase = scene.index * 1.93;
+
   const transitionScaleSettle =
     scene.fadeInFrames > 0
-      ? interpolate(localFrame, [0, scene.fadeInFrames], [0.014, 0], {
+      ? interpolate(localFrame, [0, scene.fadeInFrames], [0.01, 0], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
           easing: OPTICAL_DISSOLVE_BEZIER,
         }) * (previousMotion === 'zoom-out' ? -1 : 1)
       : 0;
 
-  const lateralBias = scene.index % 2 === 0 ? 1 : -1;
-  const phase = scene.index * 1.93;
-
-  // Subtle gimbal breathing drift calibrated for 1080x1920 portrait dimensions
   const gimbalDriftX =
-    Math.sin(localFrame * 0.048 + phase) * 1.6 +
-    Math.cos(localFrame * 0.023 + phase * 0.7) * 0.85;
+    Math.sin(localFrame * 0.048 + phase) * 1.5 +
+    Math.cos(localFrame * 0.023 + phase * 0.7) * 0.8;
   const gimbalDriftY =
-    Math.cos(localFrame * 0.041 + phase * 1.3) * 2.4 +
-    Math.sin(localFrame * 0.019 + phase) * 1.2;
+    Math.cos(localFrame * 0.041 + phase * 1.3) * 2.2 +
+    Math.sin(localFrame * 0.019 + phase) * 1.1;
 
-  let targetScale = 1.07;
+  let targetScale = 1.1;
   let translateX = 0;
   let translateY = 0;
   let rotateZDeg = 0;
@@ -164,46 +291,43 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
 
   switch (scene.motion) {
     case 'zoom-in': {
-      // 9:16 Dolly push-in: targets upper-third portrait eyeline while keeping Shorts bottom clear
       const p = computeSealedMoveProgress(
         localFrame,
         totalFrames,
         DOLLY_PUSH_BEZIER
       );
-      originXPct = 50 + lateralBias * 3.0;
+      originXPct = 50 + lateralBias * 2.8;
       originYPct = 38.5;
-      targetScale = interpolate(p, [0, 1], [1.024, 1.158]);
+      targetScale = interpolate(p, [0, 1], [1.08, 1.175]);
       translateX =
         interpolate(p, [0, 1], [-lateralBias * 5, lateralBias * 8]) +
         gimbalDriftX;
-      translateY = interpolate(p, [0, 1], [14, -22]) + gimbalDriftY;
-      rotateXDeg = interpolate(p, [0, 1], [0.55, 0.05]);
-      rotateYDeg = interpolate(p, [0, 1], [-lateralBias * 0.4, 0]);
-      rotateZDeg = Math.sin(p * Math.PI) * lateralBias * 0.14;
+      translateY = interpolate(p, [0, 1], [12, -20]) + gimbalDriftY;
+      rotateXDeg = interpolate(p, [0, 1], [0.45, 0.05]);
+      rotateYDeg = interpolate(p, [0, 1], [-lateralBias * 0.35, 0]);
+      rotateZDeg = Math.sin(p * Math.PI) * lateralBias * 0.12;
       break;
     }
 
     case 'zoom-out': {
-      // 9:16 Spatial reveal pull-out: starts tight on portrait subject, widens with vertical crane settle
       const p = computeSealedMoveProgress(
         localFrame,
         totalFrames,
         DOLLY_PULL_BEZIER
       );
-      originXPct = 50 - lateralBias * 2.8;
+      originXPct = 50 - lateralBias * 2.6;
       originYPct = 39.5;
-      targetScale = interpolate(p, [0, 1], [1.168, 1.026]);
+      targetScale = interpolate(p, [0, 1], [1.175, 1.08]);
       translateX =
         interpolate(p, [0, 1], [lateralBias * 8, 0]) + gimbalDriftX * 0.9;
-      translateY = interpolate(p, [0, 1], [-22, 8]) + gimbalDriftY * 0.9;
-      rotateXDeg = interpolate(p, [0, 1], [-0.42, 0.16]);
-      rotateYDeg = interpolate(p, [0, 1], [lateralBias * 0.38, 0]);
-      rotateZDeg = -Math.sin(p * Math.PI) * lateralBias * 0.12;
+      translateY = interpolate(p, [0, 1], [-20, 8]) + gimbalDriftY * 0.9;
+      rotateXDeg = interpolate(p, [0, 1], [-0.38, 0.14]);
+      rotateYDeg = interpolate(p, [0, 1], [lateralBias * 0.35, 0]);
+      rotateZDeg = -Math.sin(p * Math.PI) * lateralBias * 0.11;
       break;
     }
 
     case 'pan-left': {
-      // 9:16 Portrait lateral glide left: calibrated +-48px lateral travel + vertical pedestal depth
       const p = computeSealedMoveProgress(
         localFrame,
         totalFrames,
@@ -212,18 +336,17 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
       const arcBell = Math.sin(p * Math.PI);
       originXPct = 48.5;
       originYPct = 42;
-      targetScale = interpolate(p, [0, 1], [1.148, 1.172]);
-      translateX = interpolate(p, [0, 1], [48, -48]) + gimbalDriftX * 0.75;
+      targetScale = interpolate(p, [0, 1], [1.148, 1.174]);
+      translateX = interpolate(p, [0, 1], [44, -44]) + gimbalDriftX * 0.75;
       translateY =
-        interpolate(p, [0, 1], [12, -12]) - arcBell * 4.5 + gimbalDriftY * 0.8;
-      rotateYDeg = interpolate(p, [0, 1], [-1.1, 1.1]);
-      rotateXDeg = arcBell * 0.25;
-      rotateZDeg = arcBell * 0.18;
+        interpolate(p, [0, 1], [11, -11]) - arcBell * 4 + gimbalDriftY * 0.8;
+      rotateYDeg = interpolate(p, [0, 1], [-0.95, 0.95]);
+      rotateXDeg = arcBell * 0.22;
+      rotateZDeg = arcBell * 0.16;
       break;
     }
 
     case 'pan-right': {
-      // 9:16 Portrait lateral glide right: calibrated +-48px lateral travel + vertical pedestal depth
       const p = computeSealedMoveProgress(
         localFrame,
         totalFrames,
@@ -232,18 +355,17 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
       const arcBell = Math.sin(p * Math.PI);
       originXPct = 51.5;
       originYPct = 42;
-      targetScale = interpolate(p, [0, 1], [1.148, 1.172]);
-      translateX = interpolate(p, [0, 1], [-48, 48]) + gimbalDriftX * 0.75;
+      targetScale = interpolate(p, [0, 1], [1.148, 1.174]);
+      translateX = interpolate(p, [0, 1], [-44, 44]) + gimbalDriftX * 0.75;
       translateY =
-        interpolate(p, [0, 1], [-12, 12]) - arcBell * 4.5 + gimbalDriftY * 0.8;
-      rotateYDeg = interpolate(p, [0, 1], [1.1, -1.1]);
-      rotateXDeg = arcBell * 0.25;
-      rotateZDeg = -arcBell * 0.18;
+        interpolate(p, [0, 1], [-11, 11]) - arcBell * 4 + gimbalDriftY * 0.8;
+      rotateYDeg = interpolate(p, [0, 1], [0.95, -0.95]);
+      rotateXDeg = arcBell * 0.22;
+      rotateZDeg = -arcBell * 0.16;
       break;
     }
 
     case 'subtle-shake': {
-      // 9:16 Restrained portrait shoulder-rig handheld: narrow lateral sway, richer vertical breath
       const p = computeSealedMoveProgress(
         localFrame,
         totalFrames,
@@ -254,23 +376,28 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         }) *
-        interpolate(localFrame, [Math.max(9, maxFrame - 10), maxFrame], [1, 0.6], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-        });
+        interpolate(
+          localFrame,
+          [Math.max(9, maxFrame - 10), maxFrame],
+          [1, 0.6],
+          {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+          }
+        );
 
       originXPct = 50 + lateralBias * 1.8;
       originYPct = 40.5;
-      targetScale = interpolate(p, [0, 1], [1.092, 1.136]);
+      targetScale = interpolate(p, [0, 1], [1.095, 1.145]);
 
       const shoulderSwayX =
-        Math.sin(localFrame * 0.14 + phase) * 4.5 +
-        Math.sin(localFrame * 0.37 + phase * 1.7) * 1.9 +
+        Math.sin(localFrame * 0.14 + phase) * 4.4 +
+        Math.sin(localFrame * 0.37 + phase * 1.7) * 1.8 +
         Math.cos(localFrame * 0.63 + phase) * 0.85;
       const breathBobY =
-        Math.cos(localFrame * 0.17 + phase * 0.8) * 6.0 +
-        Math.sin(localFrame * 0.44 + phase * 1.4) * 2.6 +
-        Math.sin(localFrame * 0.71 + phase * 0.5) * 1.1;
+        Math.cos(localFrame * 0.17 + phase * 0.8) * 5.8 +
+        Math.sin(localFrame * 0.44 + phase * 1.4) * 2.5 +
+        Math.sin(localFrame * 0.71 + phase * 0.5) * 1.0;
 
       translateX = shoulderSwayX * edgeDamp;
       translateY = breathBobY * edgeDamp - p * 8;
@@ -278,8 +405,8 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         (Math.sin(localFrame * 0.12 + phase) * 0.28 +
           Math.cos(localFrame * 0.31 + phase * 1.2) * 0.12) *
         edgeDamp;
-      rotateXDeg = Math.cos(localFrame * 0.15 + phase) * 0.32 * edgeDamp;
-      rotateYDeg = Math.sin(localFrame * 0.11 + phase) * 0.3 * edgeDamp;
+      rotateXDeg = Math.cos(localFrame * 0.15 + phase) * 0.3 * edgeDamp;
+      rotateYDeg = Math.sin(localFrame * 0.11 + phase) * 0.28 * edgeDamp;
       break;
     }
 
@@ -289,14 +416,17 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         totalFrames,
         DOLLY_PUSH_BEZIER
       );
-      targetScale = interpolate(p, [0, 1], [1.024, 1.135]);
+      targetScale = interpolate(p, [0, 1], [1.08, 1.16]);
       translateX = gimbalDriftX;
       translateY = interpolate(p, [0, 1], [10, -16]) + gimbalDriftY;
       break;
     }
   }
 
-  const desiredScale = targetScale + transitionScaleSettle;
+  const desiredScale = Math.min(
+    1.18,
+    Math.max(1.08, targetScale + transitionScaleSettle)
+  );
   const safeMinScale = computeSafeMinScale({
     tx: translateX,
     ty: translateY,
@@ -306,21 +436,22 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     rotXDeg: rotateXDeg,
     rotYDeg: rotateYDeg,
   });
-  const finalScale = Math.max(desiredScale, safeMinScale);
+  const baseMotionScale = Math.max(desiredScale, safeMinScale);
+  const finalScale = baseMotionScale * rawImpactScale;
+  const finalRotateZ = rotateZDeg + impactShakeDeg;
 
   const plateTransform = [
     'perspective(1450px)',
     `translate3d(${translateX.toFixed(3)}px, ${translateY.toFixed(3)}px, 0)`,
     `rotateX(${rotateXDeg.toFixed(3)}deg)`,
     `rotateY(${rotateYDeg.toFixed(3)}deg)`,
-    `rotateZ(${rotateZDeg.toFixed(3)}deg)`,
+    `rotateZ(${finalRotateZ.toFixed(3)}deg)`,
     `scale(${finalScale.toFixed(4)})`,
   ].join(' ');
 
-  // Foreground 2.5D parallax atmosphere plane moves at 1.75x camera displacement
   const fgParallaxX = translateX * 1.75 + gimbalDriftX * 1.4;
   const fgParallaxY = translateY * 1.65 + gimbalDriftY * 1.4;
-  const fgScale = Math.max(1.14, 1 + (finalScale - 1) * 1.45);
+  const fgScale = Math.max(1.14, 1 + (baseMotionScale - 1) * 1.45);
   const fgTransform = `translate3d(${fgParallaxX.toFixed(
     2
   )}px, ${fgParallaxY.toFixed(2)}px, 0) scale(${fgScale.toFixed(4)})`;
@@ -335,7 +466,7 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         backgroundColor: '#000000',
       }}
     >
-      {/* Midground 9:16 Vertical Subject Plate (fills 1080x1920 cleanly without black bars) */}
+      {/* Midground 9:16 Vertical Subject Plate (1.08x-1.18x safe overscale + SFX punch) */}
       <AbsoluteFill
         style={{
           transform: plateTransform,
@@ -347,14 +478,16 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
           willChange: 'transform',
         }}
       >
-        <Img
-          src={staticFile(scene.imagePath)}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-        />
+        {imageSrc ? (
+          <Img
+            src={staticFile(imageSrc)}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        ) : null}
       </AbsoluteFill>
 
       {/* Foreground 2.5D Parallax Motivated Key-Light & Atmospheric Depth Plane */}
@@ -370,11 +503,23 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         }}
       />
 
-      {/* Vertical Shorts Depth Vignette & Lower-Third Safe-Zone Contrast Lift */}
+      {/* 6-Frame Warm/White SFX Impact Flash Overlay */}
+      {impactFlashOpacity > 0.001 && (
+        <AbsoluteFill
+          style={{
+            opacity: impactFlashOpacity,
+            background:
+              'radial-gradient(circle at 50% 44%, rgba(255, 253, 244, 1) 0%, rgba(255, 234, 194, 0.94) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      )}
+
+      {/* Subtle Cinematic Dark Edge Vignette */}
       <AbsoluteFill
         style={{
           background:
-            'radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.34) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.10) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.44) 100%)',
+            'radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.42) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.48) 100%)',
           pointerEvents: 'none',
         }}
       />

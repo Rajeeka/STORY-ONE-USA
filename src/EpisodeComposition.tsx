@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React from 'react';
 import {
   AbsoluteFill,
   Audio,
@@ -20,11 +20,6 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
   scenes,
 }) => {
   const frame = useCurrentFrame();
-
-  const allCaptions = useMemo(
-    () => scenes.flatMap((scene) => scene.captions),
-    [scenes]
-  );
 
   if (!scenes || scenes.length === 0) {
     return (
@@ -95,8 +90,8 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
         );
       })}
 
-      {/* 2. High-Retention Animated YouTube Captions */}
-      <CaptionsOverlay captions={allCaptions} />
+      {/* 2. Viral USA Shorts Word-by-Word Pop Captions (bottom: 280px, no box) */}
+      <CaptionsOverlay scenes={scenes} />
 
       {/* 3. Intro / Outro Cinema Bookend Fade */}
       {bookendFadeOpacity > 0.001 && (

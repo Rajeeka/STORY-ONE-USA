@@ -5,6 +5,13 @@ import {fileURLToPath} from 'node:url';
 import {bundle} from '@remotion/bundler';
 import {ensureBrowser, renderMedia, selectComposition} from '@remotion/renderer';
 
+/**
+ * @typedef {'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'subtle-shake'} MotionType
+ * @typedef {{ text: string; startFrame: number; endFrame: number }} CaptionCue
+ * @typedef {{ cmd: string; prefixArgs: string[] }} TtsRunner
+ * @typedef {{ id: string; dir: string }} EpisodeFolder
+ */
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -13,7 +20,7 @@ const EPISODES_DIR = path.join(ROOT_DIR, 'episodes');
 const ASSETS_BGM_DIR = path.join(ROOT_DIR, 'assets', 'bgm');
 const ASSETS_SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
 const BUILD_DIR = path.join(ROOT_DIR, '.build');
-const PUBLIC_STAGE_DIR = path.join(BUILD_DIR, 'public');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const OUT_DIR = path.join(ROOT_DIR, 'out');
 
 const FPS = 30;
@@ -26,6 +33,7 @@ const LEAD_IN_FRAMES = 4; // 0.13s lead-in before narration starts
 const PAUSE_AFTER_FRAMES = 10; // 0.33s natural breathing pause after scene narration
 const OUTRO_TAIL_FRAMES = 16; // 0.53s smooth end hold/fade-out
 
+/** @type {Set<string>} */
 const VALID_MOTIONS = new Set([
   'zoom-in',
   'zoom-out',
@@ -33,16 +41,29 @@ const VALID_MOTIONS = new Set([
   'pan-right',
   'subtle-shake',
 ]);
+
+/** @type {MotionType[]} */
 const FALLBACK_MOTION_CYCLE = ['zoom-in', 'pan-right', 'zoom-out', 'pan-left'];
 
+/**
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * @param {string} dirPath
+ */
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, {recursive: true});
 }
 
+/**
+ * @param {string} filePath
+ * @returns {boolean}
+ */
 function fileExistsNonEmpty(filePath) {
   try {
     const stat = fs.statSync(filePath);
@@ -169,7 +190,9 @@ function ensureFallbackAudioAssets() {
     if (fileExistsNonEmpty(recipe.target)) {
       continue;
     }
-    console.log(`[audio] Generating procedural fallback ${recipe.label} via FFmpeg lavfi...`);
+    console.log(
+      `[audio] Generating procedural fallback ${recipe.label} via FFmpeg lavfi...`
+    );
     execFileSync('ffmpeg', [...recipe.args, recipe.target], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -178,8 +201,10 @@ function ensureFallbackAudioAssets() {
 
 /**
  * Detect working edge-tts command (`edge-tts` CLI or `python3 -m edge_tts`).
+ * @returns {TtsRunner}
  */
 function resolveEdgeTtsRunner() {
+  /** @type {TtsRunner[]} */
   const candidates = [
     {cmd: 'edge-tts', prefixArgs: []},
     {cmd: 'python3', prefixArgs: ['-m', 'edge_tts']},
@@ -204,6 +229,15 @@ function resolveEdgeTtsRunner() {
 
 /**
  * Generate per-scene narration MP3 and SRT subtitles via edge-tts with retry resilience.
+ * @param {{
+ *   runner: TtsRunner;
+ *   voice: string;
+ *   rate: string;
+ *   pitch: string;
+ *   text: string;
+ *   mp3Path: string;
+ *   srtPath: string;
+ * }} opts
  */
 async function synthesizeSceneSpeech({
   runner,
@@ -229,6 +263,7 @@ async function synthesizeSceneSpeech({
     args.push(`--pitch=${pitch}`);
   }
 
+  /** @type {any} */
   let lastError = null;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
@@ -259,9 +294,11 @@ async function synthesizeSceneSpeech({
 }
 
 /**
- * Inspect exact audio duration in seconds using ffprobe.
+ * Inspect exact media (MP3 or MP4) duration in seconds using ffprobe.
+ * @param {string} mediaPath
+ * @returns {number}
  */
-function probeAudioDurationSeconds(audioPath) {
+function probeMediaDurationSeconds(mediaPath) {
   const raw = execFileSync(
     'ffprobe',
     [
@@ -271,28 +308,36 @@ function probeAudioDurationSeconds(audioPath) {
       'format=duration',
       '-of',
       'default=noprint_wrappers=1:nokey=1',
-      audioPath,
+      mediaPath,
     ],
     {encoding: 'utf8'}
   ).trim();
 
   const durationSec = Number.parseFloat(raw);
   if (!Number.isFinite(durationSec) || durationSec <= 0) {
-    throw new Error(`Invalid duration returned by ffprobe for ${audioPath}: "${raw}"`);
+    throw new Error(
+      `Invalid duration returned by ffprobe for ${mediaPath}: "${raw}"`
+    );
   }
   return durationSec;
 }
 
 /**
- * Split long text into punchy 5-8 word YouTube caption phrases (~44 chars max).
+ * Split text into punchy 3-to-4-word Shorts caption chunks.
+ * @param {string} text
+ * @param {number} [maxWords]
+ * @param {number} [maxChars]
+ * @returns {string[]}
  */
-function splitTextIntoPhrases(text, maxWords = 7, maxChars = 44) {
+function splitTextIntoPhrases(text, maxWords = 4, maxChars = 28) {
   const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
   if (words.length === 0) {
     return [];
   }
 
+  /** @type {string[]} */
   const phrases = [];
+  /** @type {string[]} */
   let current = [];
 
   for (let i = 0; i < words.length; i++) {
@@ -313,7 +358,7 @@ function splitTextIntoPhrases(text, maxWords = 7, maxChars = 44) {
 
     const endsClause = /[.?!,:;—]$/.test(word);
     const remainingWords = words.length - 1 - i;
-    if (endsClause && current.length >= 4 && remainingWords >= 2) {
+    if (endsClause && current.length >= 2 && remainingWords >= 2) {
       phrases.push(current.join(' '));
       current = [];
     }
@@ -328,12 +373,15 @@ function splitTextIntoPhrases(text, maxWords = 7, maxChars = 44) {
 
 /**
  * Parse SRT or WebVTT output from edge-tts (`--write-subtitles`).
+ * @param {string} rawContent
+ * @returns {Array<{ startSec: number; endSec: number; text: string }>}
  */
 function parseSubtitleEntries(rawContent) {
   if (!rawContent || !rawContent.trim()) {
     return [];
   }
 
+  /** @type {Array<{ startSec: number; endSec: number; text: string }>} */
   const entries = [];
   const blocks = rawContent
     .replace(/\r\n/g, '\n')
@@ -345,7 +393,10 @@ function parseSubtitleEntries(rawContent) {
     /(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/;
 
   for (const block of blocks) {
-    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+    const lines = block
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
     const timeIdx = lines.findIndex((line) => timeRegex.test(line));
     if (timeIdx === -1) {
       continue;
@@ -382,8 +433,15 @@ function parseSubtitleEntries(rawContent) {
 }
 
 /**
- * Build frame-accurate YouTube caption cues from edge-tts subtitles (handling
- * both word-level v7 cues and sentence-level v6 cues) with proportional fallback.
+ * Build frame-accurate Shorts caption cues (3-4 word chunks) with proportional fallback.
+ * @param {{
+ *   captionText: string;
+ *   hasCustomCaptionOverride: boolean;
+ *   srtContent: string;
+ *   narrationStartFrame: number;
+ *   narrationDurationFrames: number;
+ * }} opts
+ * @returns {CaptionCue[]}
  */
 function buildSceneCaptions({
   captionText,
@@ -402,7 +460,8 @@ function buildSceneCaptions({
     ? []
     : parseSubtitleEntries(srtContent);
 
-  let rawCues = [];
+  /** @type {Array<{ startSec: number; endSec: number; text: string }>} */
+  const rawCues = [];
 
   if (parsedEntries.length > 0) {
     const totalWords = parsedEntries.reduce(
@@ -412,7 +471,7 @@ function buildSceneCaptions({
     const avgWordsPerEntry = totalWords / parsedEntries.length;
 
     if (avgWordsPerEntry <= 2.6) {
-      // Word-boundary SRT cues: group consecutive words into 5-8 word phrases
+      /** @type {string[]} */
       let groupWords = [];
       let groupStartSec = 0;
       let groupEndSec = 0;
@@ -421,7 +480,7 @@ function buildSceneCaptions({
         if (groupWords.length > 0) {
           rawCues.push({
             startSec: groupStartSec,
-            endSec: Math.max(groupEndSec, groupStartSec + 0.2),
+            endSec: Math.max(groupEndSec, groupStartSec + 0.16),
             text: groupWords.join(' '),
           });
           groupWords = [];
@@ -437,7 +496,7 @@ function buildSceneCaptions({
 
         if (
           groupWords.length > 0 &&
-          (groupWords.length >= 7 || candidateLen > 44)
+          (groupWords.length >= 4 || candidateLen > 28)
         ) {
           flushGroup();
         }
@@ -450,15 +509,14 @@ function buildSceneCaptions({
 
         const endsClause = /[.?!,:;—]$/.test(entry.text);
         const remaining = parsedEntries.length - 1 - i;
-        if (endsClause && groupWords.length >= 4 && remaining >= 2) {
+        if (endsClause && groupWords.length >= 2 && remaining >= 2) {
           flushGroup();
         }
       }
       flushGroup();
     } else {
-      // Phrase/sentence SRT cues: sub-split any overly long cues proportionally
       for (const entry of parsedEntries) {
-        const subPhrases = splitTextIntoPhrases(entry.text, 7, 44);
+        const subPhrases = splitTextIntoPhrases(entry.text, 4, 28);
         if (subPhrases.length <= 1) {
           rawCues.push(entry);
         } else {
@@ -480,9 +538,8 @@ function buildSceneCaptions({
     }
   }
 
-  // Fallback to proportional phrase distribution across narrationDurationFrames
   if (rawCues.length === 0) {
-    const phrases = splitTextIntoPhrases(cleanCaption, 7, 44);
+    const phrases = splitTextIntoPhrases(cleanCaption, 4, 28);
     const totalChars = phrases.reduce((s, p) => s + p.length, 0) || 1;
     let cursorFrame = narrationStartFrame;
 
@@ -492,24 +549,27 @@ function buildSceneCaptions({
         remainingPhrases === 1
           ? narrationStartFrame + narrationDurationFrames - cursorFrame
           : Math.max(
-              10,
+              6,
               Math.round(narrationDurationFrames * (phrase.length / totalChars))
             );
       const startFrame = cursorFrame;
       const endFrame = Math.min(maxSceneEndFrame, startFrame + sliceFrames);
       cursorFrame = endFrame;
-      return {text: phrase, startFrame, endFrame: Math.max(startFrame + 6, endFrame)};
+      return {
+        text: phrase,
+        startFrame,
+        endFrame: Math.max(startFrame + 4, endFrame),
+      };
     });
   }
 
-  // Convert second-based cues to non-overlapping 30fps episode frames
   const frameCues = rawCues.map((cue) => {
     const startFrame =
       narrationStartFrame + Math.max(0, Math.round(cue.startSec * FPS));
     const endFrame = Math.min(
       maxSceneEndFrame,
       Math.max(
-        startFrame + 8,
+        startFrame + 5,
         narrationStartFrame + Math.ceil(cue.endSec * FPS) + 2
       )
     );
@@ -530,7 +590,8 @@ function buildSceneCaptions({
 }
 
 /**
- * Scan `episodes/*` and return only folders containing BOTH `episode.json` AND `01.png`.
+ * Scan `episodes/*` and return folders containing `episode.json` AND (`01.png` OR `01.mp4`).
+ * @returns {EpisodeFolder[]}
  */
 function discoverReadyEpisodes() {
   if (!fs.existsSync(EPISODES_DIR)) {
@@ -551,8 +612,11 @@ function discoverReadyEpisodes() {
     .readdirSync(EPISODES_DIR, {withFileTypes: true})
     .filter((dirent) => dirent.isDirectory())
     .map((dirent) => dirent.name)
-    .sort((a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'}));
+    .sort((a, b) =>
+      a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
+    );
 
+  /** @type {EpisodeFolder[]} */
   const ready = [];
   for (const folderName of entries) {
     if (filterSet && !filterSet.has(folderName)) {
@@ -562,12 +626,13 @@ function discoverReadyEpisodes() {
     const epDir = path.join(EPISODES_DIR, folderName);
     const hasJson = fs.existsSync(path.join(epDir, 'episode.json'));
     const hasFirstPng = fs.existsSync(path.join(epDir, '01.png'));
+    const hasFirstMp4 = fs.existsSync(path.join(epDir, '01.mp4'));
 
-    if (hasJson && hasFirstPng) {
+    if (hasJson && (hasFirstPng || hasFirstMp4)) {
       ready.push({id: folderName, dir: epDir});
     } else {
       console.log(
-        `[scan] Skipping episodes/${folderName} (requires BOTH episode.json and 01.png)`
+        `[scan] Skipping episodes/${folderName} (requires episode.json AND 01.png or 01.mp4)`
       );
     }
   }
@@ -575,29 +640,127 @@ function discoverReadyEpisodes() {
   return ready;
 }
 
-function resolveSceneImageFile(epDir, scene, sceneIndex) {
-  const padded = String(sceneIndex + 1).padStart(2, '0');
-  const candidates = [];
-
-  if (typeof scene.image === 'string' && scene.image.trim()) {
-    candidates.push(scene.image.trim());
+/**
+ * Copy all `.png` and `.mp4` files from an episode directory into `public/episodes/<id>/`
+ * so Remotion can load every image and animated clip cleanly via `staticFile()`.
+ * @param {string} epDir
+ * @param {string} stageEpDir
+ */
+function stageAllEpisodeMediaFiles(epDir, stageEpDir) {
+  ensureDir(stageEpDir);
+  for (const entry of fs.readdirSync(epDir, {withFileTypes: true})) {
+    if (!entry.isFile()) {
+      continue;
+    }
+    const lower = entry.name.toLowerCase();
+    if (lower.endsWith('.png') || lower.endsWith('.mp4')) {
+      fs.copyFileSync(
+        path.join(epDir, entry.name),
+        path.join(stageEpDir, entry.name)
+      );
+    }
   }
-  candidates.push(`${padded}.png`, `${sceneIndex + 1}.png`);
+}
 
-  for (const candidate of candidates) {
+/**
+ * Check for BOTH `<NN>.mp4` and `<NN>.png` for a scene, returning relative `public/` paths.
+ * @param {string} epDir
+ * @param {string} stageEpDir
+ * @param {string} episodeId
+ * @param {Record<string, any>} scene
+ * @param {number} sceneIndex
+ * @returns {{
+ *   imageFile: string | undefined;
+ *   videoFile: string | undefined;
+ *   videoDurationFrames: number | undefined;
+ * }}
+ */
+function resolveSceneHybridAssets(
+  epDir,
+  stageEpDir,
+  episodeId,
+  scene,
+  sceneIndex
+) {
+  const padded = String(sceneIndex + 1).padStart(2, '0');
+
+  /** @type {string[]} */
+  const videoCandidates = [];
+  if (typeof scene.videoFile === 'string' && scene.videoFile.trim()) {
+    videoCandidates.push(scene.videoFile.trim());
+  }
+  if (typeof scene.video === 'string' && scene.video.trim()) {
+    videoCandidates.push(scene.video.trim());
+  }
+  videoCandidates.push(`${padded}.mp4`, `${sceneIndex + 1}.mp4`);
+
+  /** @type {string | undefined} */
+  let videoFile;
+  /** @type {number | undefined} */
+  let videoDurationFrames;
+
+  for (const candidate of videoCandidates) {
     const fullPath = path.join(epDir, candidate);
-    if (fs.existsSync(fullPath)) {
-      return {fileName: path.basename(candidate), fullPath};
+    if (fileExistsNonEmpty(fullPath)) {
+      const fileName = path.basename(candidate);
+      const destPath = path.join(stageEpDir, fileName);
+      if (!fs.existsSync(destPath)) {
+        fs.copyFileSync(fullPath, destPath);
+      }
+      videoFile = `episodes/${episodeId}/${fileName}`;
+      try {
+        const videoSec = probeMediaDurationSeconds(fullPath);
+        videoDurationFrames = Math.max(1, Math.floor(videoSec * FPS));
+      } catch {
+        videoDurationFrames = undefined;
+      }
+      break;
     }
   }
 
-  throw new Error(
-    `Missing image for scene #${sceneIndex + 1} in ${epDir} (expected ${
-      scene.image || `${padded}.png`
-    })`
-  );
+  /** @type {string[]} */
+  const imageCandidates = [];
+  if (typeof scene.imageFile === 'string' && scene.imageFile.trim()) {
+    imageCandidates.push(scene.imageFile.trim());
+  }
+  if (typeof scene.image === 'string' && scene.image.trim()) {
+    imageCandidates.push(scene.image.trim());
+  }
+  imageCandidates.push(`${padded}.png`, `${sceneIndex + 1}.png`);
+
+  /** @type {string | undefined} */
+  let imageFile;
+  for (const candidate of imageCandidates) {
+    const fullPath = path.join(epDir, candidate);
+    if (fileExistsNonEmpty(fullPath)) {
+      const fileName = path.basename(candidate);
+      const destPath = path.join(stageEpDir, fileName);
+      if (!fs.existsSync(destPath)) {
+        fs.copyFileSync(fullPath, destPath);
+      }
+      imageFile = `episodes/${episodeId}/${fileName}`;
+      break;
+    }
+  }
+
+  if (!videoFile && !imageFile) {
+    throw new Error(
+      `Missing visual asset for scene #${
+        sceneIndex + 1
+      } in ${epDir} (expected ${padded}.mp4 or ${padded}.png)`
+    );
+  }
+
+  return {imageFile, videoFile, videoDurationFrames};
 }
 
+/**
+ * Resolve scene SFX relative path (`sfx/<name>.mp3`) and normalized SFX key (`<name>`).
+ * @param {Record<string, any>} scene
+ * @param {number} sceneIndex
+ * @param {Set<string>} availableSfxFiles
+ * @returns {{ sfx: string | null; sfxPath: string | null }}
+ */
 function resolveSceneSfx(scene, sceneIndex, availableSfxFiles) {
   const rawSfx = scene.sfx;
 
@@ -607,7 +770,7 @@ function resolveSceneSfx(scene, sceneIndex, availableSfxFiles) {
     (typeof rawSfx === 'string' &&
       /^(none|off|silent|false|null)$/i.test(rawSfx.trim()))
   ) {
-    return null;
+    return {sfx: null, sfxPath: null};
   }
 
   if (typeof rawSfx === 'string' && rawSfx.trim()) {
@@ -615,25 +778,35 @@ function resolveSceneSfx(scene, sceneIndex, availableSfxFiles) {
     const withExt = cleaned.toLowerCase().endsWith('.mp3')
       ? cleaned
       : `${cleaned}.mp3`;
+    const normalizedKey = withExt.replace(/\.mp3$/i, '').toLowerCase();
+
     if (availableSfxFiles.has(withExt)) {
-      return `sfx/${withExt}`;
+      return {sfx: normalizedKey, sfxPath: `sfx/${withExt}`};
     }
     console.warn(
       `[sfx] "${withExt}" not found in assets/sfx/, falling back to sfx/whoosh.mp3`
     );
-    return availableSfxFiles.has('whoosh.mp3') ? 'sfx/whoosh.mp3' : null;
+    return availableSfxFiles.has('whoosh.mp3')
+      ? {sfx: 'whoosh', sfxPath: 'sfx/whoosh.mp3'}
+      : {sfx: null, sfxPath: null};
   }
 
   // Default subtle whoosh on scene transitions (sceneIndex > 0) when sfx is omitted
   if (sceneIndex > 0 && availableSfxFiles.has('whoosh.mp3')) {
-    return 'sfx/whoosh.mp3';
+    return {sfx: 'whoosh', sfxPath: 'sfx/whoosh.mp3'};
   }
 
-  return null;
+  return {sfx: null, sfxPath: null};
 }
 
+/**
+ * @param {string} srcDir
+ * @param {string} destDir
+ * @returns {Set<string>}
+ */
 function copyDirectoryFiles(srcDir, destDir) {
   ensureDir(destDir);
+  /** @type {Set<string>} */
   const files = new Set();
   if (!fs.existsSync(srcDir)) {
     return files;
@@ -651,6 +824,14 @@ function copyDirectoryFiles(srcDir, destDir) {
   return files;
 }
 
+/**
+ * @param {{
+ *   episode: EpisodeFolder;
+ *   ttsRunner: TtsRunner;
+ *   availableBgmFiles: Set<string>;
+ *   availableSfxFiles: Set<string>;
+ * }} opts
+ */
 async function prepareEpisode({
   episode,
   ttsRunner,
@@ -659,6 +840,7 @@ async function prepareEpisode({
 }) {
   const jsonPath = path.join(episode.dir, 'episode.json');
   const rawJson = fs.readFileSync(jsonPath, 'utf8');
+  /** @type {Record<string, any>} */
   const config = JSON.parse(rawJson);
 
   if (!Array.isArray(config.scenes) || config.scenes.length === 0) {
@@ -685,6 +867,7 @@ async function prepareEpisode({
       ? config.bgm.trim()
       : 'bgm.mp3';
 
+  /** @type {string | null} */
   let bgmPath = null;
   if (requestedBgm) {
     const bgmFile = requestedBgm.toLowerCase().endsWith('.mp3')
@@ -709,8 +892,8 @@ async function prepareEpisode({
       ? Math.round(config.transitionFrames)
       : DEFAULT_TRANSITION_FRAMES;
 
-  const stageEpDir = path.join(PUBLIC_STAGE_DIR, 'episodes', episode.id);
-  ensureDir(stageEpDir);
+  const stageEpDir = path.join(PUBLIC_DIR, 'episodes', episode.id);
+  stageAllEpisodeMediaFiles(episode.dir, stageEpDir);
 
   console.log(
     `\n[episode:${episode.id}] Preparing ${config.scenes.length} scenes (voice: ${voice})...`
@@ -720,20 +903,20 @@ async function prepareEpisode({
   let timelineCursorFrame = 0;
 
   for (let i = 0; i < config.scenes.length; i++) {
+    /** @type {Record<string, any>} */
     const scene = config.scenes[i] || {};
     const paddedIdx = String(i + 1).padStart(2, '0');
 
-    // 1. Stage scene PNG/image
-    const resolvedImg = resolveSceneImageFile(episode.dir, scene, i);
-    const stagedImgName = `img_${paddedIdx}_${resolvedImg.fileName}`;
-    fs.copyFileSync(resolvedImg.fullPath, path.join(stageEpDir, stagedImgName));
-    const imagePath = `episodes/${episode.id}/${stagedImgName}`;
+    // 1. Resolve & stage BOTH <NN>.mp4 and <NN>.png into Remotion public/
+    const {imageFile, videoFile, videoDurationFrames} =
+      resolveSceneHybridAssets(episode.dir, stageEpDir, episode.id, scene, i);
+    const imagePath = imageFile ?? '';
 
     // 2. Narration TTS + exact ffprobe duration
-    const rawNarration =
-      scene.text ?? scene.narration ?? scene.script ?? '';
+    const rawNarration = scene.text ?? scene.narration ?? scene.script ?? '';
     const narrationText = String(rawNarration).replace(/\s+/g, ' ').trim();
 
+    /** @type {string | null} */
     let narrationPath = null;
     let narrationDurationFrames = 0;
     let srtContent = '';
@@ -742,19 +925,28 @@ async function prepareEpisode({
       const mp3Name = `narration_${paddedIdx}.mp3`;
       const srtName = `narration_${paddedIdx}.srt`;
       const stagedMp3Path = path.join(stageEpDir, mp3Name);
-      const stagedSrtPath = path.join( BUILD_DIR, `${episode.id}_${srtName}` );
+      const stagedSrtPath = path.join(BUILD_DIR, `${episode.id}_${srtName}`);
 
       await synthesizeSceneSpeech({
         runner: ttsRunner,
-        voice: typeof scene.voice === 'string' && scene.voice.trim() ? scene.voice.trim() : voice,
-        rate: typeof scene.rate === 'string' && scene.rate.trim() ? scene.rate.trim() : rate,
-        pitch: typeof scene.pitch === 'string' && scene.pitch.trim() ? scene.pitch.trim() : pitch,
+        voice:
+          typeof scene.voice === 'string' && scene.voice.trim()
+            ? scene.voice.trim()
+            : voice,
+        rate:
+          typeof scene.rate === 'string' && scene.rate.trim()
+            ? scene.rate.trim()
+            : rate,
+        pitch:
+          typeof scene.pitch === 'string' && scene.pitch.trim()
+            ? scene.pitch.trim()
+            : pitch,
         text: narrationText,
         mp3Path: stagedMp3Path,
         srtPath: stagedSrtPath,
       });
 
-      const exactSeconds = probeAudioDurationSeconds(stagedMp3Path);
+      const exactSeconds = probeMediaDurationSeconds(stagedMp3Path);
       narrationDurationFrames = Math.max(1, Math.ceil(exactSeconds * FPS));
       narrationPath = `episodes/${episode.id}/${mp3Name}`;
 
@@ -762,8 +954,11 @@ async function prepareEpisode({
         srtContent = fs.readFileSync(stagedSrtPath, 'utf8');
       }
 
+      const assetTag = videoFile ? 'VIDEO' : 'IMG';
       console.log(
-        `  - Scene ${paddedIdx}: ${exactSeconds.toFixed(2)}s -> ${narrationDurationFrames} frames (${scene.motion || 'auto'})`
+        `  - Scene ${paddedIdx} [${assetTag}]: ${exactSeconds.toFixed(
+          2
+        )}s -> ${narrationDurationFrames} frames (${scene.motion || 'auto'})`
       );
     } else {
       const silentSec =
@@ -772,17 +967,21 @@ async function prepareEpisode({
           : 2.5;
       narrationDurationFrames = Math.round(silentSec * FPS);
       console.log(
-        `  - Scene ${paddedIdx}: (silent) ${silentSec.toFixed(2)}s -> ${narrationDurationFrames} frames`
+        `  - Scene ${paddedIdx}: (silent) ${silentSec.toFixed(
+          2
+        )}s -> ${narrationDurationFrames} frames`
       );
     }
 
     // 3. Motion, SFX & exact 30fps timeline positions
-    const rawMotion = typeof scene.motion === 'string' ? scene.motion.trim() : '';
+    const rawMotion =
+      typeof scene.motion === 'string' ? scene.motion.trim() : '';
+    /** @type {MotionType} */
     const motion = VALID_MOTIONS.has(rawMotion)
-      ? rawMotion
+      ? /** @type {MotionType} */ (rawMotion)
       : FALLBACK_MOTION_CYCLE[i % FALLBACK_MOTION_CYCLE.length];
 
-    const sfxPath = resolveSceneSfx(scene, i, availableSfxFiles);
+    const {sfx, sfxPath} = resolveSceneSfx(scene, i, availableSfxFiles);
     const defaultSfxVol = typeof scene.sfx === 'string' ? 0.48 : 0.35;
     const sfxVolume =
       typeof scene.sfxVolume === 'number' && scene.sfxVolume >= 0
@@ -826,8 +1025,13 @@ async function prepareEpisode({
     preparedScenes.push({
       id: `${episode.id}-scene-${paddedIdx}`,
       index: i,
+      imageFile,
       imagePath,
+      videoFile,
+      videoDurationFrames,
+      narration: captionText,
       narrationPath,
+      sfx,
       sfxPath,
       sfxVolume,
       motion,
@@ -857,6 +1061,10 @@ async function prepareEpisode({
   };
 }
 
+/**
+ * @param {number} frames
+ * @returns {string}
+ */
 function formatDuration(frames) {
   const totalSec = Math.round(frames / FPS);
   const mins = Math.floor(totalSec / 60);
@@ -865,16 +1073,16 @@ function formatDuration(frames) {
 }
 
 async function main() {
-  console.log('=== Story One USA - Automated 2D Batch Video Builder ===');
+  console.log('=== Story One USA - Hybrid 2D Animation Video Builder ===');
 
   // 1. Ensure procedural fallback SFX & BGM exist
   ensureFallbackAudioAssets();
 
-  // 2. Discover ready episodes (both episode.json and 01.png required)
+  // 2. Discover ready episodes (episode.json + 01.png or 01.mp4)
   const readyEpisodes = discoverReadyEpisodes();
   if (readyEpisodes.length === 0) {
     console.log(
-      '\n[done] No ready episodes found (each ready folder needs BOTH episode.json and 01.png).'
+      '\n[done] No ready episodes found (each ready folder needs episode.json AND 01.png or 01.mp4).'
     );
     return;
   }
@@ -887,18 +1095,20 @@ async function main() {
 
   const ttsRunner = resolveEdgeTtsRunner();
 
-  // 3. Prepare clean staging directory for Remotion staticFile()
+  // 3. Prepare clean Remotion public/ folder for staticFile()
   fs.rmSync(BUILD_DIR, {recursive: true, force: true});
-  ensureDir(PUBLIC_STAGE_DIR);
+  fs.rmSync(PUBLIC_DIR, {recursive: true, force: true});
+  ensureDir(BUILD_DIR);
+  ensureDir(PUBLIC_DIR);
   ensureDir(OUT_DIR);
 
   const availableBgmFiles = copyDirectoryFiles(
     ASSETS_BGM_DIR,
-    path.join(PUBLIC_STAGE_DIR, 'bgm')
+    path.join(PUBLIC_DIR, 'bgm')
   );
   const availableSfxFiles = copyDirectoryFiles(
     ASSETS_SFX_DIR,
-    path.join(PUBLIC_STAGE_DIR, 'sfx')
+    path.join(PUBLIC_DIR, 'sfx')
   );
 
   const preparedPayloads = [];
@@ -912,14 +1122,14 @@ async function main() {
     preparedPayloads.push(props);
   }
 
-  // 4. Ensure Headless Chrome & bundle Remotion project once with all staged assets
+  // 4. Ensure Headless Chrome & bundle Remotion project once with public/ assets
   console.log('\n[remotion] Ensuring Chrome Headless Shell is ready...');
   await ensureBrowser();
 
   console.log('[remotion] Bundling Remotion composition...');
   const serveUrl = await bundle({
     entryPoint: path.join(ROOT_DIR, 'src', 'index.ts'),
-    publicDir: PUBLIC_STAGE_DIR,
+    publicDir: PUBLIC_DIR,
   });
 
   // 5. Render each episode at 1080x1920 (9:16) 30fps using H.264 (-crf 23 -preset fast)
@@ -933,10 +1143,12 @@ async function main() {
       )}) -> out/${episodeProps.episodeId}.mp4`
     );
 
+    const inputProps = /** @type {Record<string, unknown>} */ (episodeProps);
+
     const composition = await selectComposition({
       serveUrl,
       id: 'EpisodeVideo',
-      inputProps: episodeProps,
+      inputProps,
     });
 
     let lastLoggedDecile = -1;
@@ -948,20 +1160,25 @@ async function main() {
       x264Preset: 'fast',
       pixelFormat: 'yuv420p',
       audioBitrate: '160k',
-      inputProps: episodeProps,
+      inputProps,
       outputLocation,
       onProgress: ({progress}) => {
         const decile = Math.floor(progress * 10);
         if (decile > lastLoggedDecile) {
           lastLoggedDecile = decile;
           console.log(
-            `  [render:${episodeProps.episodeId}] ${Math.round(progress * 100)}%`
+            `  [render:${episodeProps.episodeId}] ${Math.round(
+              progress * 100
+            )}%`
           );
         }
       },
     });
 
-    const sizeMb = (fs.statSync(outputLocation).size / (1024 * 1024)).toFixed(2);
+    const sizeMb = (
+      fs.statSync(outputLocation).size /
+      (1024 * 1024)
+    ).toFixed(2);
     console.log(
       `[render:${episodeProps.episodeId}] Completed: out/${episodeProps.episodeId}.mp4 (${sizeMb} MB)`
     );

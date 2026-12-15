@@ -27,7 +27,7 @@ In your GitHub repository, navigate to **Settings → Secrets and variables → 
 │   └── sfx/                              # whoosh, pop, cash, vine-boom, clock-tick (auto-generated if missing)
 ├── episodes/
 │   ├── episode.example.json              # Sample episode schema template
-│   ├── ep_1/                             # Drop episode.json + 01.png, 02.png, ... here
+│   ├── ep_1/                             # Drop episode.json + 01.png / 01.mp4, 02.png / 02.mp4, ...
 │   ├── ep_2/
 │   └── ep_3/
 ├── scripts/
@@ -39,7 +39,7 @@ In your GitHub repository, navigate to **Settings → Secrets and variables → 
 
 ## 3. Episode Format (`episodes/ep_1/episode.json`)
 
-An episode folder is rendered **only** when it contains **both** `episode.json` and `01.png`.
+An episode folder is rendered **only** when it contains `episode.json` and either `01.png` or `01.mp4`. Each scene automatically prefers `<NN>.mp4` (looped via `<OffthreadVideo>`) when present, and falls back to `<NN>.png` with 2.5D Ken Burns camera motion (`1.08x–1.18x`).
 
 ```json
 {

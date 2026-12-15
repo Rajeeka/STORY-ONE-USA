@@ -14,8 +14,13 @@ export interface CaptionCue {
 export interface PreparedScene {
   id: string;
   index: number;
+  imageFile?: string;
   imagePath: string;
+  videoFile?: string;
+  videoDurationFrames?: number;
+  narration: string;
   narrationPath: string | null;
+  sfx: string | null;
   sfxPath: string | null;
   sfxVolume: number;
   motion: MotionType;
