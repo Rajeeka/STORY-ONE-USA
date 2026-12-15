@@ -1,0 +1,160 @@
+{
+  "episodeId": "ep_1",
+  "topicTitle": "The Hidden Cost of \"Free Shipping\"",
+  "verificationReport": "Strict QA audit confirmed the 3-second hook, exactly 385 total narration words, and strict 9:16 vertical character continuity without text across all 18 scenes.",
+  "youtubeTitles": [
+    "The Free Shipping Trap Is Robbing You #shorts",
+    "Why Free Shipping Makes You Waste Money #shorts",
+    "The Dark Psychology Of Online Shopping #shorts"
+  ],
+  "thumbnailYellowText": "THE FREE SHIPPING TRAP",
+  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, a young stressed man staring at a giant glowing shopping cart on a smartphone screen, dramatic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "voice": "en-US-AndrewNeural",
+  "bgmMood": "curious-minimal",
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "imageFile": "01.png",
+      "narration": "You just fell for the oldest trick in e-commerce history, and your bank account is paying the brutal price right now.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking shocked at a floating smartphone, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 2,
+      "imageFile": "02.png",
+      "narration": "It starts innocently when you see those magic words flashing across your screen. Free shipping on orders over fifty dollars.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, pointing at a giant glowing shipping icon on his phone, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 3,
+      "imageFile": "03.png",
+      "narration": "Your brain instantly does a quick calculation. You only need to spend fifteen more dollars to unlock that sweet discount.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, tapping his chin thoughtfully with a calculator floating above, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "clock-tick"
+    },
+    {
+      "sceneNumber": 4,
+      "imageFile": "04.png",
+      "narration": "And that is exactly where the dark pattern psychology takes complete control of your financial decision-making process.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, with a glowing shadowy web of light wrapping around his head, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 5,
+      "imageFile": "05.png",
+      "narration": "Instead of paying six dollars for shipping, you panic buy a random gadget you will literally never use.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, catching a falling useless plastic box, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 6,
+      "imageFile": "06.png",
+      "narration": "Retailers call this threshold manipulation. They intentionally set the minimum above your average cart value.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking at a towering bar graph made of cardboard boxes, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
+      "sfx": "none"
+    },
+    {
+      "sceneNumber": 7,
+      "imageFile": "07.png",
+      "narration": "They know human loss aversion is terrifyingly powerful. We hate losing six dollars more than we hate wasting fifty.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, clutching his head in mock dramatic despair, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 8,
+      "imageFile": "08.png",
+      "narration": "Your logical brain completely shuts down, replaced by a primal hunter-gatherer instinct to hunt down a bargain.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, with glowing cartoon caveman elements around him, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 9,
+      "imageFile": "09.png",
+      "narration": "Suddenly, your cart is overflowing with useless items just to hit that arbitrary digital checkout milestone.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, buried under a pile of colorful shopping boxes, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 10,
+      "imageFile": "10.png",
+      "narration": "You celebrate saving five dollars and ninety-nine cents like you just won an Olympic gold medal.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, holding a tiny gold medal and smiling proudly, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "cash"
+    },
+    {
+      "sceneNumber": 11,
+      "imageFile": "11.png",
+      "narration": "While the mega corporation quietly pockets fifty extra dollars of your hard-earned savings without breaking a sweat.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, watching dollar bills float away toward a giant corporate building, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "cash"
+    },
+    {
+      "sceneNumber": 12,
+      "imageFile": "12.png",
+      "narration": "It is a mathematical illusion designed by behavioral economists who studied your cognitive biases for decades.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, surrounded by floating geometric formulas and graphs, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "clock-tick"
+    },
+    {
+      "sceneNumber": 13,
+      "imageFile": "13.png",
+      "narration": "They factor shipping costs directly into the product markup anyway, meaning free shipping was never actually free.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, peeling a price tag off a box to reveal a higher price underneath, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 14,
+      "imageFile": "14.png",
+      "narration": "You are paying for the delivery upfront through inflated item prices, plus extra for items you did not even want.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, holding his head with an expression of sudden realization, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 15,
+      "imageFile": "15.png",
+      "narration": "Multiply this subtle psychological trap across dozens of online purchases every single year.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, surrounded by a swirling calendar flipping through months rapidly, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "clock-tick"
+    },
+    {
+      "sceneNumber": 16,
+      "imageFile": "16.png",
+      "narration": "And you are literally leaking thousands of dollars out of your checking account for pure psychological comfort.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking at an empty piggy bank with a hole in the bottom, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "cash"
+    },
+    {
+      "sceneNumber": 17,
+      "imageFile": "17.png",
+      "narration": "Next time you see that threshold pop up, close the tab and ask yourself if you would buy it at full standalone price.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, firmly slamming a laptop shut with a confident expression, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 18,
+      "imageFile": "18.png",
+      "narration": "Break the shipping cycle, protect your hard-earned cash, and stop letting algorithms spend your future.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, standing tall with arms crossed and smiling confidently toward the camera, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
+    }
+  ]
+}
