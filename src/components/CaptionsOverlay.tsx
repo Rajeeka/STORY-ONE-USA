@@ -24,6 +24,13 @@ interface CaptionsOverlayProps {
   scenes: PreparedScene[];
 }
 
+// YouTube Shorts 1080x1920 Safe Zone Bounds:
+// - Bottom 22% UI (channel handle, title, audio ticker) occupies bottom 422.4px -> keep bottom >= 452px
+// - Right-side engagement icon column (Like/Dislike/Comment/Share/Remix) occupies rightmost ~156px -> keep right >= 164px
+const SAFE_BOTTOM_PX = 452;
+const SAFE_LEFT_PX = 148;
+const SAFE_RIGHT_PX = 164;
+
 /**
  * Splits a list of words into punchy 3-to-4-word viral USA Shorts chunks
  * without leaving awkward 1-word orphans.
@@ -49,7 +56,7 @@ function groupIntoShortChunks(words: string[]): string[][] {
         (words[idx + 3]?.length ?? 0) +
         3;
 
-      if (/[.?!,:;—]$/.test(thirdWord) || fourWordChars > 25) {
+      if (/[.?!,:;—]$/.test(thirdWord) || fourWordChars > 24) {
         take = 3;
       }
     }
@@ -112,7 +119,10 @@ function buildEpisodeWordChunks(scenes: PreparedScene[]): WordChunk[] {
             Math.round((cumulativeWeight / totalWeight) * windowDuration);
       const maxAllowedEnd =
         windowStart + windowDuration - (words.length - 1 - i);
-      const endFrame = Math.max(startFrame + 1, Math.min(maxAllowedEnd, idealEnd));
+      const endFrame = Math.max(
+        startFrame + 1,
+        Math.min(maxAllowedEnd, idealEnd)
+      );
 
       timedWords.push({
         word: words[i],
@@ -175,13 +185,12 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({scenes}) => {
     <div
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 280,
+        left: SAFE_LEFT_PX,
+        right: SAFE_RIGHT_PX,
+        bottom: SAFE_BOTTOM_PX,
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
-        padding: '0 64px',
         pointerEvents: 'none',
         zIndex: 35,
       }}
@@ -194,7 +203,7 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({scenes}) => {
           alignItems: 'baseline',
           columnGap: 18,
           rowGap: 10,
-          maxWidth: '90%',
+          maxWidth: '100%',
           transform: `translate3d(0, ${chunkTranslateY.toFixed(
             2
           )}px, 0) scale(${chunkScale.toFixed(4)})`,
@@ -232,7 +241,7 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({scenes}) => {
                 color: isActive ? '#FFD60A' : '#FFFFFF',
                 fontFamily:
                   "'Montserrat', 'Inter', 'Arial Black', 'DejaVu Sans', 'Segoe UI', system-ui, sans-serif",
-                fontSize: 60,
+                fontSize: 58,
                 fontWeight: 900,
                 lineHeight: 1.2,
                 letterSpacing: '-0.02em',

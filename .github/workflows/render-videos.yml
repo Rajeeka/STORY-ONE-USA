@@ -62,7 +62,7 @@ jobs:
           sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
 
       - name: Install Python edge-tts and gTTS
-        run: pip install --upgrade pip edge-tts gTTS
+        run: pip install --upgrade edge-tts gTTS
 
       - name: Install Node packages
         run: npm install

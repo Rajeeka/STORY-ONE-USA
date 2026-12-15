@@ -90,7 +90,7 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
         );
       })}
 
-      {/* 2. Viral USA Shorts Word-by-Word Pop Captions (bottom: 280px, no box) */}
+      {/* 2. Viral USA Shorts Word-by-Word Pop Captions (strictly inside Shorts safe zone: bottom >= 452px, clear of right icon rail) */}
       <CaptionsOverlay scenes={scenes} />
 
       {/* 3. Intro / Outro Cinema Bookend Fade */}

@@ -3,7 +3,24 @@ export type MotionType =
   | 'zoom-out'
   | 'pan-left'
   | 'pan-right'
+  | 'pan-up'
   | 'subtle-shake';
+
+export type AnimPresetType =
+  | 'bouncy-talk'
+  | 'impact-slam'
+  | 'panic-shake'
+  | 'whip-pan'
+  | 'dramatic-zoom';
+
+export type VectorEffectType =
+  | 'sweat-drops'
+  | 'anger-vein'
+  | 'shock-marks'
+  | 'speed-lines'
+  | 'money-burst'
+  | 'heart-break'
+  | 'none';
 
 export interface CaptionCue {
   text: string;
@@ -24,6 +41,8 @@ export interface PreparedScene {
   sfxPath: string | null;
   sfxVolume: number;
   motion: MotionType;
+  animPreset?: AnimPresetType;
+  vectorEffect?: VectorEffectType;
   startFrame: number;
   visualDurationFrames: number;
   fadeInFrames: number;

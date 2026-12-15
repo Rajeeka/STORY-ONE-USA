@@ -6,7 +6,9 @@ import {bundle} from '@remotion/bundler';
 import {ensureBrowser, renderMedia, selectComposition} from '@remotion/renderer';
 
 /**
- * @typedef {'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'subtle-shake'} MotionType
+ * @typedef {'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'subtle-shake'} MotionType
+ * @typedef {'bouncy-talk' | 'impact-slam' | 'panic-shake' | 'whip-pan' | 'dramatic-zoom'} AnimPresetType
+ * @typedef {'sweat-drops' | 'anger-vein' | 'shock-marks' | 'speed-lines' | 'money-burst' | 'heart-break' | 'none'} VectorEffectType
  * @typedef {{ text: string; startFrame: number; endFrame: number }} CaptionCue
  * @typedef {{ cmd: string; prefixArgs: string[] }} TtsRunner
  * @typedef {{ id: string; dir: string }} EpisodeFolder
@@ -36,11 +38,19 @@ const OUTRO_TAIL_FRAMES = 16; // 0.53s smooth end hold/fade-out
 const TTS_POLITE_DELAY_MS = 800;
 const EDGE_TTS_MAX_ATTEMPTS = 5;
 const EDGE_TTS_BACKOFF_MS = [2000, 4000, 7000, 11000];
-const BACKUP_US_NEURAL_VOICES = [
+const FEMALE_US_NEURAL_VOICES = [
+  'en-US-AvaNeural',
+  'en-US-JennyNeural',
+  'en-US-AriaNeural',
+  'en-US-EmmaNeural',
+];
+const MALE_US_NEURAL_VOICES = [
+  'en-US-AndrewNeural',
   'en-US-BrianNeural',
   'en-US-ChristopherNeural',
   'en-US-GuyNeural',
 ];
+const MALE_GTTS_PITCH_FILTER = 'asetrate=24000*0.86,aresample=24000,atempo=1.16';
 
 let hasIssuedTtsRequest = false;
 
@@ -50,7 +60,28 @@ const VALID_MOTIONS = new Set([
   'zoom-out',
   'pan-left',
   'pan-right',
+  'pan-up',
   'subtle-shake',
+]);
+
+/** @type {Set<string>} */
+const VALID_ANIM_PRESETS = new Set([
+  'bouncy-talk',
+  'impact-slam',
+  'panic-shake',
+  'whip-pan',
+  'dramatic-zoom',
+]);
+
+/** @type {Set<string>} */
+const VALID_VECTOR_EFFECTS = new Set([
+  'sweat-drops',
+  'anger-vein',
+  'shock-marks',
+  'speed-lines',
+  'money-burst',
+  'heart-break',
+  'none',
 ]);
 
 /** @type {MotionType[]} */
@@ -277,15 +308,79 @@ function sanitizeTtsText(rawText) {
 }
 
 /**
+ * Detect whether the requested voice/episode narrator is female or male.
+ * @param {string} requestedVoice
+ * @param {string} [narratorGender]
+ * @returns {'female' | 'male'}
+ */
+function detectVoiceGender(requestedVoice, narratorGender = '') {
+  const normalizedGender = String(narratorGender || '')
+    .trim()
+    .toLowerCase();
+  if (normalizedGender === 'female') {
+    return 'female';
+  }
+  if (normalizedGender === 'male') {
+    return 'male';
+  }
+  if (/(Ava|Jenny|Aria|Emma|Michelle|Ana)/i.test(requestedVoice)) {
+    return 'female';
+  }
+  return 'male';
+}
+
+/**
+ * Normalize a requested voice identifier (supporting shorthand names like "Ava" or "Andrew")
+ * and guarantee gender alignment when `narratorGender` overrides a template voice.
+ * @param {string} rawVoice
+ * @param {'female' | 'male'} gender
+ * @returns {string[]}
+ */
+function buildGenderVoiceRotation(rawVoice, gender) {
+  /** @type {Record<string, string>} */
+  const shorthandMap = {
+    ava: 'en-US-AvaNeural',
+    jenny: 'en-US-JennyNeural',
+    aria: 'en-US-AriaNeural',
+    emma: 'en-US-EmmaNeural',
+    andrew: 'en-US-AndrewNeural',
+    brian: 'en-US-BrianNeural',
+    christopher: 'en-US-ChristopherNeural',
+    guy: 'en-US-GuyNeural',
+  };
+
+  const trimmed = String(rawVoice || '').trim();
+  const mapped = shorthandMap[trimmed.toLowerCase()] || trimmed;
+  const genderPool =
+    gender === 'female' ? FEMALE_US_NEURAL_VOICES : MALE_US_NEURAL_VOICES;
+
+  const isKnownFemale = /(Ava|Jenny|Aria|Emma|Michelle|Ana)/i.test(mapped);
+  const isKnownMale =
+    /(Andrew|Brian|Christopher|Guy|Davis|Eric|Roger|Steffan)/i.test(mapped);
+
+  const hasGenderConflict =
+    !mapped ||
+    (gender === 'female' && isKnownMale) ||
+    (gender === 'male' && isKnownFemale);
+
+  const primaryVoice = hasGenderConflict ? genderPool[0] : mapped;
+  return [
+    primaryVoice,
+    ...genderPool.filter((candidate) => candidate !== primaryVoice),
+  ];
+}
+
+/**
  * Generate per-scene narration MP3 and SRT subtitles via edge-tts with:
  * - Polite 800ms pacing between consecutive scene TTS requests
  * - 5 retries with exponential backoff (2000ms, 4000ms, 7000ms, 11000ms)
- * - US Neural voice rotation across retries
- * - Automatic gtts-cli fallback so transient Microsoft 1006 blocks never crash CI
+ * - Gender-aware US Neural voice rotation across retries
+ * - Automatic gtts-cli fallback (with male FFmpeg pitch-lowering filter for male voices)
  * @param {{
  *   runner: TtsRunner | null;
  *   gttsRunner: TtsRunner | null;
  *   voice: string;
+ *   narratorGender?: string;
  *   rate: string;
  *   pitch: string;
  *   text: string;
@@ -297,6 +392,7 @@ async function synthesizeSceneSpeech({
   runner,
   gttsRunner,
   voice,
+  narratorGender = '',
   rate,
   pitch,
   text,
@@ -314,11 +410,9 @@ async function synthesizeSceneSpeech({
     throw new Error('Cannot synthesize empty TTS text.');
   }
 
-  const requestedVoice = (voice || DEFAULT_VOICE).trim();
-  const voiceRotation = [
-    requestedVoice,
-    ...BACKUP_US_NEURAL_VOICES.filter((v) => v !== requestedVoice),
-  ];
+  const gender = detectVoiceGender(voice || '', narratorGender);
+  const voiceRotation = buildGenderVoiceRotation(voice || '', gender);
+  const requestedVoice = voiceRotation[0];
 
   /** @type {any} */
   let lastEdgeError = null;
@@ -339,7 +433,6 @@ async function synthesizeSceneSpeech({
         `--write-media=${mp3Path}`,
         `--write-subtitles=${srtPath}`,
       ];
-      // Apply custom rate/pitch on primary voice; keep clean defaults on backup voices if rate/pitch caused issues
       if (rate) {
         args.push(`--rate=${rate}`);
       }
@@ -354,7 +447,7 @@ async function synthesizeSceneSpeech({
         if (fileExistsNonEmpty(mp3Path)) {
           if (attempt > 1) {
             console.log(
-              `    [tts] Recovered on edge-tts attempt ${attempt}/${EDGE_TTS_MAX_ATTEMPTS} using voice "${attemptVoice}".`
+              `    [tts] Recovered on edge-tts attempt ${attempt}/${EDGE_TTS_MAX_ATTEMPTS} using ${gender} voice "${attemptVoice}".`
             );
           }
           return;
@@ -380,7 +473,7 @@ async function synthesizeSceneSpeech({
             `    [tts] edge-tts attempt ${attempt}/${EDGE_TTS_MAX_ATTEMPTS} (${attemptVoice}) failed (${errDetail.slice(
               0,
               140
-            )}). Retrying in ${delayMs}ms with "${nextVoice}"...`
+            )}). Retrying in ${delayMs}ms with ${gender} backup "${nextVoice}"...`
           );
           await sleep(delayMs);
         } else {
@@ -388,14 +481,14 @@ async function synthesizeSceneSpeech({
             `    [tts] All ${EDGE_TTS_MAX_ATTEMPTS} edge-tts attempts exhausted (${errDetail.slice(
               0,
               160
-            )}). Falling back to gtts-cli...`
+            )}). Falling back to gtts-cli (${gender})...`
           );
         }
       }
     }
   } else {
     console.warn(
-      '    [tts] edge-tts binary unavailable; using gtts-cli fallback directly...'
+      `    [tts] edge-tts binary unavailable; using gtts-cli fallback (${gender}) directly...`
     );
   }
 
@@ -414,6 +507,10 @@ async function synthesizeSceneSpeech({
   fs.rmSync(mp3Path, {force: true});
   fs.rmSync(srtPath, {force: true});
 
+  const gttsOutputPath =
+    gender === 'male' ? `${mp3Path}.gtts-raw.mp3` : mp3Path;
+  fs.rmSync(gttsOutputPath, {force: true});
+
   execFileSync(
     activeGtts.cmd,
     [
@@ -424,18 +521,53 @@ async function synthesizeSceneSpeech({
       '--tld',
       'com',
       '--output',
-      mp3Path,
+      gttsOutputPath,
     ],
     {
       stdio: ['ignore', 'pipe', 'pipe'],
     }
   );
 
-  if (!fileExistsNonEmpty(mp3Path)) {
+  if (!fileExistsNonEmpty(gttsOutputPath)) {
     throw new Error('gtts-cli fallback exited without producing a valid MP3.');
   }
 
-  console.log('    [tts] Generated scene narration via gtts-cli fallback.');
+  if (gender === 'male') {
+    try {
+      execFileSync(
+        'ffmpeg',
+        [
+          '-y',
+          '-i',
+          gttsOutputPath,
+          '-af',
+          MALE_GTTS_PITCH_FILTER,
+          '-b:a',
+          '128k',
+          mp3Path,
+        ],
+        {
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }
+      );
+    } finally {
+      fs.rmSync(gttsOutputPath, {force: true});
+    }
+
+    if (!fileExistsNonEmpty(mp3Path)) {
+      throw new Error(
+        'FFmpeg male pitch-shift filter failed to produce a valid MP3 from gtts-cli output.'
+      );
+    }
+    console.log(
+      '    [tts] Generated male scene narration via gtts-cli + FFmpeg pitch-lower filter.'
+    );
+    return;
+  }
+
+  console.log(
+    '    [tts] Generated female scene narration via standard gtts-cli fallback.'
+  );
 }
 
 /**
@@ -994,10 +1126,18 @@ async function prepareEpisode({
     throw new Error(`${jsonPath} must contain a non-empty "scenes" array.`);
   }
 
-  const voice =
-    typeof config.voice === 'string' && config.voice.trim()
-      ? config.voice.trim()
-      : DEFAULT_VOICE;
+  const episodeNarratorGender =
+    typeof config.narratorGender === 'string'
+      ? config.narratorGender.trim()
+      : '';
+  const episodeGender = detectVoiceGender(
+    typeof config.voice === 'string' ? config.voice : '',
+    episodeNarratorGender
+  );
+  const voice = buildGenderVoiceRotation(
+    typeof config.voice === 'string' ? config.voice : '',
+    episodeGender
+  )[0];
   const rate =
     typeof config.rate === 'string' && config.rate.trim()
       ? config.rate.trim()
@@ -1074,6 +1214,11 @@ async function prepareEpisode({
       const stagedMp3Path = path.join(stageEpDir, mp3Name);
       const stagedSrtPath = path.join(BUILD_DIR, `${episode.id}_${srtName}`);
 
+      const sceneNarratorGender =
+        typeof scene.narratorGender === 'string' && scene.narratorGender.trim()
+          ? scene.narratorGender.trim()
+          : episodeNarratorGender;
+
       await synthesizeSceneSpeech({
         runner: ttsRunner,
         gttsRunner,
@@ -1081,6 +1226,7 @@ async function prepareEpisode({
           typeof scene.voice === 'string' && scene.voice.trim()
             ? scene.voice.trim()
             : voice,
+        narratorGender: sceneNarratorGender,
         rate:
           typeof scene.rate === 'string' && scene.rate.trim()
             ? scene.rate.trim()
@@ -1103,10 +1249,14 @@ async function prepareEpisode({
       }
 
       const assetTag = videoFile ? 'VIDEO' : 'IMG';
+      const motionLabel =
+        (typeof scene.animPreset === 'string' && scene.animPreset.trim()) ||
+        scene.motion ||
+        'auto';
       console.log(
         `  - Scene ${paddedIdx} [${assetTag}]: ${exactSeconds.toFixed(
           2
-        )}s -> ${narrationDurationFrames} frames (${scene.motion || 'auto'})`
+        )}s -> ${narrationDurationFrames} frames (${motionLabel})`
       );
     } else {
       const silentSec =
@@ -1121,13 +1271,93 @@ async function prepareEpisode({
       );
     }
 
-    // 3. Motion, SFX & exact 30fps timeline positions
+    // 3. Motion, Shot-Director animPreset, VectorEffect, SFX & exact 30fps timeline positions
     const rawMotion =
-      typeof scene.motion === 'string' ? scene.motion.trim() : '';
+      typeof scene.motion === 'string' ? scene.motion.trim().toLowerCase() : '';
+    const rawAnimPreset =
+      typeof scene.animPreset === 'string'
+        ? scene.animPreset.trim().toLowerCase()
+        : '';
+
     /** @type {MotionType} */
     const motion = VALID_MOTIONS.has(rawMotion)
       ? /** @type {MotionType} */ (rawMotion)
       : FALLBACK_MOTION_CYCLE[i % FALLBACK_MOTION_CYCLE.length];
+
+    /** @type {AnimPresetType | undefined} */
+    let animPreset;
+    if (VALID_ANIM_PRESETS.has(rawAnimPreset)) {
+      animPreset = /** @type {AnimPresetType} */ (rawAnimPreset);
+    } else if (VALID_ANIM_PRESETS.has(rawMotion)) {
+      animPreset = /** @type {AnimPresetType} */ (rawMotion);
+    } else if (!rawMotion) {
+      // When neither animPreset nor legacy motion is specified, apply Shot-Director presets
+      const explicitSfxKey =
+        typeof scene.sfx === 'string' ? scene.sfx.trim().toLowerCase() : '';
+      if (i === 0 || explicitSfxKey.includes('vine-boom')) {
+        animPreset = 'impact-slam';
+      } else if (explicitSfxKey.includes('whoosh')) {
+        animPreset = 'whip-pan';
+      } else if (explicitSfxKey.includes('clock-tick')) {
+        animPreset = 'panic-shake';
+      } else if (explicitSfxKey.includes('cash')) {
+        animPreset = 'dramatic-zoom';
+      } else {
+        animPreset = 'bouncy-talk';
+      }
+    }
+
+    const rawVectorEffect =
+      typeof scene.vectorEffect === 'string'
+        ? scene.vectorEffect.trim().toLowerCase()
+        : '';
+    const explicitSceneSfx =
+      typeof scene.sfx === 'string'
+        ? scene.sfx
+            .replace(/^sfx\//i, '')
+            .replace(/\.mp3$/i, '')
+            .trim()
+            .toLowerCase()
+        : '';
+
+    /** @type {VectorEffectType} */
+    let vectorEffect = 'none';
+    if (VALID_VECTOR_EFFECTS.has(rawVectorEffect)) {
+      vectorEffect = /** @type {VectorEffectType} */ (rawVectorEffect);
+    } else if (
+      explicitSceneSfx.includes('vine-boom') ||
+      explicitSceneSfx === 'boom' ||
+      explicitSceneSfx.includes('shock')
+    ) {
+      vectorEffect = 'shock-marks';
+    } else if (
+      explicitSceneSfx.includes('whoosh') ||
+      explicitSceneSfx.includes('swoosh')
+    ) {
+      vectorEffect = 'speed-lines';
+    } else if (
+      explicitSceneSfx.includes('cash') ||
+      explicitSceneSfx.includes('coin')
+    ) {
+      vectorEffect = 'money-burst';
+    } else if (
+      explicitSceneSfx.includes('clock-tick') ||
+      explicitSceneSfx.includes('sweat') ||
+      explicitSceneSfx === 'pop'
+    ) {
+      vectorEffect = 'sweat-drops';
+    } else if (
+      explicitSceneSfx.includes('anger') ||
+      explicitSceneSfx.includes('angry')
+    ) {
+      vectorEffect = 'anger-vein';
+    } else if (
+      explicitSceneSfx.includes('heart') ||
+      explicitSceneSfx.includes('break') ||
+      explicitSceneSfx.includes('sad')
+    ) {
+      vectorEffect = 'heart-break';
+    }
 
     const {sfx, sfxPath} = resolveSceneSfx(scene, i, availableSfxFiles);
     const defaultSfxVol = typeof scene.sfx === 'string' ? 0.48 : 0.35;
@@ -1183,6 +1413,8 @@ async function prepareEpisode({
       sfxPath,
       sfxVolume,
       motion,
+      ...(animPreset ? {animPreset} : {}),
+      vectorEffect,
       startFrame,
       visualDurationFrames,
       fadeInFrames,
