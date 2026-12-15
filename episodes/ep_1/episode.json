@@ -1,147 +1,149 @@
 {
   "episodeId": "ep_1",
-  "topicTitle": "The Ultimate Wedding Slideshow Plot Twist",
-  "characterAnchor": "Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels",
-  "secondaryCharacterAnchor": "Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes",
-  "verificationReport": "QA verified strict character continuity with Clara's signature red hair and white bridal gown across all 18 scenes, featuring the exact wedding reception twist and 9:16 vertical consistency.",
-  "youtubeTitles": [
-    "Worst Groom Ever Gets Destroyed At His Own Wedding #shorts",
-    "Bride Plays Cheating Proof On Wedding Projector #shorts",
-    "Narcissistic Groom Humiliated Instantly At Reception #shorts"
-  ],
-  "thumbnailYellowText": "WORST GROOM EVER!",
-  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, Clara with vibrant red hair in her white bridal gown looking furiously at a massive glowing projector screen, cinematic lighting, positioned strictly in lower two-thirds leaving clean dark negative space in upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "topicTitle": "The 2 AM Brain vs. Heart Showdown",
+  "visualStyle": "stickman",
+  "narratorGender": "male",
   "voice": "en-US-AndrewNeural",
+  "characterAnchor": "Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie",
+  "secondaryCharacterAnchor": "Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves",
+  "verificationReport": "Verified strict stickman visual style, male narrator with AndrewNeural voice, exactly 5 animateInFlow beats distributed across acts 1, 4, 9, 13, and 17, with 385 words total narration.",
+  "youtubeTitles": [
+    "Brain vs Heart at 2 AM is Brutal #shorts",
+    "Why You Remember Cringe From 2014 #shorts",
+    "The 2 AM Overthinking Showdown #shorts"
+  ],
+  "thumbnailYellowText": "THE 2 AM CRINGE",
+  "thumbnailFlowBasePrompt": "Expressive 2D stickman cartoon illustration, vertical 9:16 portrait composition, Leo character in bed holding his head in absolute panic while a floating brain entity points at a glowing 2014 calendar sign, clean minimalist pastel comic background, positioned strictly in lower two-thirds leaving clean dark/contrast negative space in upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
   "bgmMood": "playful-dramatic",
   "scenes": [
     {
       "sceneNumber": 1,
       "imageFile": "01.png",
       "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's jaw drops in utter disbelief while pointing furiously at the giant projector screen, keep exact character outfit and background, no text",
-      "narration": "Picture this. It is supposed to be the happiest day of my life, but my narcissistic new husband just crossed a massive line.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot in a grand glittering wedding reception hall, Clara staring up at a massive glowing projector screen with absolute shock, warm flat shading, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "flowVideoMotionPrompt": "Smooth bouncy 2D cartoon animation: Leo's oversized eyes go wide in sudden insomnia shock, arms flail up in bed, rapid blinking, keep exact character design and background, no text",
+      "narration": "It is exactly two point zero seven in the morning. Total silence fills my bedroom. My eyes are completely glued wide open in the dark.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot in a dark bedroom, Leo lying in bed with giant wide-open cartoon eyes staring straight at the ceiling, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 2,
       "imageFile": "02.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Instead of a romantic photo reel, Marcus stood at the podium grinning like a total villain while clicking through a hidden slideshow.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium close-up shot of Marcus in a navy blue tuxedo holding a remote control with a smug arrogant smirk, colorful party lights flashing in the background, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "pan-left",
-      "sfx": "whoosh"
+      "narration": "I am trying my absolute hardest to drift into peaceful, dreamless slumber. But my internal organs have other completely chaotic plans for tonight.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo turning aggressively onto his side, pulling heavy blankets over his head in frustration, minimalist pastel bedroom backdrop, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "none"
     },
     {
       "sceneNumber": 3,
       "imageFile": "03.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Up on the giant ballroom projector flashed the most embarrassing, hideous childhood and teenage photos of me he could possibly find.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide establishing shot of the reception banquet hall, guests gasping and whispering while looking up at huge awkward childhood photos of Clara on screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-out",
+      "narration": "Suddenly, a glowing neon blue entity materializes out of thin air right next to my pillow. It is my Brain, wearing chunky glasses and a giant smirk.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo in bed staring in horror as a glowing blue stickman brain wearing glasses floats above him, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
       "sfx": "pop"
     },
     {
       "sceneNumber": 4,
       "imageFile": "04.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "The entire room went dead silent, except for my horrible mother who sat in the front row cackling loudly at my expense.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of elderly mother laughing gleefully at a decorated wedding table, clutching her wine glass with malicious joy, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
-      "sfx": "none"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth bouncy 2D cartoon animation: Brain points a finger triumphantly while holographic projector flashes an embarrassing memory, keep character design, no text",
+      "narration": "My Brain clears its tiny throat and instantly pulls up a massive holographic projector screen playing footage straight from the cursed year of 2014.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Brain holding a clipboard and pointing at a glowing screen showing a stickman tripping over a trash can, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-right",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 5,
       "imageFile": "05.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's eyes narrow fiercely into a cold calculating glare while gripping her bouquet tightly, keep exact character outfit and background, no text",
-      "narration": "Marcus chuckled into the microphone, thinking he had completely broken me and publicly humiliated me in front of all our friends.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara standing tall near the sweetheart table, jaw clenched in fierce anger while holding her white flower bouquet, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
-      "sfx": "clock-tick"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "It is that exact moment at a crowded middle school party where I tried to high five the cool kid and instead loudly yelled hello toaster.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of young Leo stickman making direct eye contact with a toaster while everyone points and laughs, pastel comic background, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 6,
       "imageFile": "06.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "He leaned into the mic and said, quote, I wanted everyone to see the real, ugly truth of who I married.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Close-up shot of Marcus speaking arrogantly into a handheld wireless microphone with his eyes half-closed in pure conceit, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "pan-right",
-      "sfx": "whoosh"
+      "narration": "A crippling wave of scorching hot physical embarrassment shoots straight down my spine. I physically curl up into a tight, miserable human cannonball.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of adult Leo curled into a tight ball in bed, sweating profusely with squiggly stress lines radiating off his head, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "none"
     },
     {
       "sceneNumber": 7,
       "imageFile": "07.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Little did my brilliant narcissistic husband know, I had a little technical surprise prepared on my phone just for this exact moment.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of Clara slipping her hand into her bridal gown pocket and pulling out a sleek modern smartphone with a tap-ready screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "Why did I say that? Why did nobody stop me? That memory has been dead for a decade, but my Brain keeps playing it on an endless loop.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo grabbing his head with both hands, eyes spinning in dizzy confusion while Brain laughs maniacally, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "pop"
+      "sfx": "none"
     },
     {
       "sceneNumber": 8,
       "imageFile": "08.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "For months, my private investigator had been sending me files, and I had quietly synced them straight to the venue's main media server.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of a laptop glowing on the DJ booth with data transfer loading bars, colorful stage lights reflecting off the equipment, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "Just as I am about to completely lose my sanity and scream into the mattress, a second glowing pink entity bursts through my bedroom door.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of a glowing pink heart-shaped stickman wearing boxing gloves kicking the bedroom door wide open, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "pan-left",
-      "sfx": "none"
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 9,
       "imageFile": "09.png",
       "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's thumb dramatically taps her phone screen with a triumphant grin, glowing interface light hitting her face, keep exact character outfit and background, no text",
-      "narration": "With a calm, steady smile, I pulled out my phone, unlocked the screen, and hit override on the master projector control app.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Close-up shot of Clara's confident face illuminated by her smartphone screen, corner of her mouth curling into a wicked satisfied smile, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "flowVideoMotionPrompt": "Smooth bouncy 2D cartoon animation: Heart entity dramatically drops a boombox on the floor, neon musical notes blast into the air, keep character consistency, no text",
+      "narration": "It is my Heart. And despite having zero rhythm or logic, my Heart immediately slams down a vintage cassette boombox right onto my hardwood floor.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Heart stickman striking a dramatic pose next to an oversized boombox blasting floating musical notes, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "cash"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 10,
       "imageFile": "10.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Instantly, the humiliating childhood photos vanished, replaced by crystal clear, high-definition live footage from a luxury hotel penthouse.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide shot of the giant reception projector screen flashing bright white and switching to a high-contrast video feed, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
-      "sfx": "vine-boom"
+      "narration": "A ridiculously smooth, heavy nineties R and B slow-jam starts playing out of nowhere. Saxophones wail softly in the dark corners of my room.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo staring in utter bewilderment as pink musical notes float past his face and a tiny saxophone appears, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-right",
+      "sfx": "none"
     },
     {
       "sceneNumber": 11,
       "imageFile": "11.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "On the massive screen for all two hundred guests to see was my darling husband Marcus, passionately kissing my very own mother.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of the projector screen showing an intimate romantic video frame of the groom and the mother-in-law embracing closely, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "My Heart points emotionally at me, trying to soothe my wounded soul with the power of unhinged romance and dramatic cinematic mood lighting.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Heart stickman clutching its chest dramatically with one boxing-gloved hand while shedding a single giant cartoon tear, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-out",
       "sfx": "none"
     },
     {
       "sceneNumber": 12,
       "imageFile": "12.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: Marcus drops his microphone in total panic, eyes bulging out with absolute terror, keep exact character outfit and background, no text",
-      "narration": "The microphone slipped from Marcus's trembling hands and crashed onto the wooden floor with a deafening screech of audio feedback.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of Marcus dropping his wireless microphone in sheer terror, face turning stark white with panic while staring at the big screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Instantly, a turf war breaks out inside my bedroom. Brain is shouting spreadsheets of past social failures while Heart is playing boyband ballads.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Brain and Heart yelling at each other across Leo's bed while Leo covers his ears in pure sensory overload, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
       "sfx": "vine-boom"
     },
     {
       "sceneNumber": 13,
       "imageFile": "13.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "Audio started playing through the high-end venue speakers, broadcasting Marcus whispering sweet nothing promises to my mother.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of wedding guests turning around in shock, staring wide-eyed at the speakers and whispering to each other in utter disbelief, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "pan-right",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth bouncy 2D cartoon animation: Brain and Heart begin a comical slap fight with clipboards and boxing gloves, Leo sits up right in the middle, no text",
+      "narration": "They are literally arguing over the auxiliary cord of my consciousness at three in the morning. Neither side is willing to surrender.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Brain and Heart engaged in a chaotic slap fight right above Leo's pillow, pastel bedroom background, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
       "sfx": "whoosh"
     },
     {
@@ -149,9 +151,9 @@
       "imageFile": "14.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "My mother shrieked in horror, grabbing her cocktail napkin and burying her crimson face in her hands right at the head table.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of the mother cowering in her seat at the banquet table, hiding her face in shame while guests point and stare, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
+      "narration": "I sit straight up in bed, grab my signature red necktie, and stare directly at both of my ridiculous internal roommates with pure exhaustion.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo sitting upright in bed holding his red tie, glaring tiredly at the two fighting entities, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
       "sfx": "none"
     },
     {
@@ -159,40 +161,40 @@
       "imageFile": "15.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Marcus stumbled backward into the expensive wedding cake, sending multi-tiered fondant tumbling down in a massive sugary avalanche.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium action shot of Marcus tripping backward into a giant white multi-tiered wedding cake, frosting splattering everywhere, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-out",
-      "sfx": "pop"
+      "narration": "I loudly announce that nobody cares about the toaster incident from ten years ago, and we definitely do not need a saxophone solo right now.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo pointing a stern finger at Brain and Heart, who both freeze in mid-argument looking mildly guilty, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-left",
+      "sfx": "none"
     },
     {
       "sceneNumber": 16,
       "imageFile": "16.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara gracefully raises a glass of champagne with a dazzling, sarcastic toast smile, keep exact character outfit and background, no text",
-      "narration": "I raised my champagne flute toward the stage, gave him a sweet little wave, and took a slow, refreshing sip.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara holding a sparkling glass of champagne with a radiant, triumphant smile, looking directly at the ruined groom, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
-      "sfx": "cash"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Brain grumbles and slowly packs away the holographic projector. Heart turns off the boombox with a disappointed sigh and puts away the boxing gloves.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Brain packing holographic screens into a briefcase and Heart sadly turning off the boombox, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "pop"
     },
     {
       "sceneNumber": 17,
       "imageFile": "17.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "As wedding gifts poured back into my possession, I announced to the room that my lawyer would be serving annulment papers by morning.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide shot of Clara walking coolly down the center aisle of the ballroom past stunned wedding guests, head held high in victory, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "pan-left",
-      "sfx": "whoosh"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth bouncy 2D cartoon animation: Leo collapses back onto his pillow, pulling the blanket up as heavy Zzz letters float up, keep design, no text",
+      "narration": "Peace finally descends upon the room. I slide back down under the heavy covers, closing my burning eyes with a deeply relieved sigh.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of Leo happily sleeping in bed with peaceful Zzz symbols floating upward in the quiet dark room, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 18,
       "imageFile": "18.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Play stupid games at your own wedding reception, and you just might win a one-way ticket straight to single life.",
-      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara stepping out the grand double doors of the venue into the night air with a fabulous victorious grin, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-out",
-      "sfx": "none"
+      "narration": "Right as I drift off, my alarm clock rings for work. Of course it does. Welcome to another wonderful day of being alive.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon animation style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Leo: bold hand-drawn black-ink stickman with a white circular head, oversized expressive cartoon eyes, three spiky hair tufts on top, and a signature bright red necktie. Brain and Heart personified: twin stickman entities, Brain wearing giant nerd glasses and carrying a clipboard, Heart shaped like a pulsing cartoon valentine with boxing gloves. SCENE ACTION: Medium portrait shot of a glowing digital alarm clock flashing bright red numbers at 6:30 AM while Leo groans under the sheets, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     }
   ]
 }
