@@ -1,0 +1,38 @@
+{
+  "title": "Episode 1 - Sample Template",
+  "voice": "en-US-AndrewNeural",
+  "bgm": "bgm.mp3",
+  "bgmVolume": 0.12,
+  "scenes": [
+    {
+      "image": "01.png",
+      "text": "Most people think getting ahead requires working eighty hours a week.",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
+    },
+    {
+      "image": "02.png",
+      "text": "Until one quiet Tuesday morning changed everything in less than ten minutes.",
+      "motion": "pan-right",
+      "sfx": "clock-tick"
+    },
+    {
+      "image": "03.png",
+      "text": "Here is the exact system behind that breakthrough, step by step.",
+      "motion": "zoom-out",
+      "sfx": "cash"
+    },
+    {
+      "image": "04.png",
+      "text": "Once the pieces clicked together, there was no going back.",
+      "motion": "pan-left",
+      "sfx": "whoosh"
+    },
+    {
+      "image": "05.png",
+      "text": "Watch closely, because the final detail is where almost everyone slips up.",
+      "motion": "subtle-shake",
+      "sfx": "pop"
+    }
+  ]
+}

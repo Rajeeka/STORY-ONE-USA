@@ -1,0 +1,11 @@
+node_modules/
+out/
+.build/
+.remotion/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Ignore auto-generated fallback audio if generated locally during testing,
+# unless intentionally committed by user
+*.log

@@ -1,0 +1,52 @@
+export type MotionType =
+  | 'zoom-in'
+  | 'zoom-out'
+  | 'pan-left'
+  | 'pan-right'
+  | 'subtle-shake';
+
+export interface CaptionCue {
+  text: string;
+  startFrame: number;
+  endFrame: number;
+}
+
+export interface PreparedScene {
+  id: string;
+  index: number;
+  imagePath: string;
+  narrationPath: string | null;
+  sfxPath: string | null;
+  sfxVolume: number;
+  motion: MotionType;
+  startFrame: number;
+  visualDurationFrames: number;
+  fadeInFrames: number;
+  narrationStartFrame: number;
+  narrationDurationFrames: number;
+  captions: CaptionCue[];
+}
+
+export interface EpisodeInputProps {
+  episodeId: string;
+  title?: string;
+  fps: number;
+  width: number;
+  height: number;
+  totalDurationFrames: number;
+  bgmPath: string | null;
+  bgmVolume: number;
+  scenes: PreparedScene[];
+}
+
+export const DEFAULT_EPISODE_PROPS: EpisodeInputProps = {
+  episodeId: 'preview',
+  title: 'Story One USA Preview',
+  fps: 30,
+  width: 1080,
+  height: 1920,
+  totalDurationFrames: 90,
+  bgmPath: null,
+  bgmVolume: 0.12,
+  scenes: [],
+};
