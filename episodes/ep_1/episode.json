@@ -1,19 +1,19 @@
 {
   "episodeId": "ep_1",
-  "topicTitle": "The Silent Battle",
+  "topicTitle": "The 20-Minute Nap Trap",
   "visualStyle": "stickman",
   "narratorGender": "male",
   "voice": "en-US-AndrewNeural",
   "characterAnchor": "Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie",
-  "secondaryCharacterAnchor": "Neighbor: bulky gray stickman silhouette",
+  "secondaryCharacterAnchor": "",
   "verificationReport": "Verified v12.1 SVG stickman puppet episode (male voice en-US-AndrewNeural, 18 scenes).",
   "youtubeTitles": [
-    "Midnight Bowling Neighbor #shorts",
-    "Stop The Noise #shorts",
-    "Upstairs Neighbor Battle #shorts"
+    "Nap Time Gone Wrong #shorts",
+    "I Overslept 3 Years #shorts",
+    "The Power Nap Curse #shorts"
   ],
-  "thumbnailYellowText": "STOP THE NOISE",
-  "thumbnailFlowBasePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK: Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. Leo in bed looking up at ceiling with an exaggerated frustrated face, holding a broom, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "thumbnailYellowText": "NAP WENT WRONG",
+  "thumbnailFlowBasePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK: Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Leo sleeping with a massive beard, calendar in background showing 2027, looking terrified, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
   "bgmMood": "playful-dramatic",
   "scenes": [
     {
@@ -22,41 +22,41 @@
       "animateInFlow": false,
       "animPreset": "bouncy-talk",
       "vectorEffect": "none",
-      "narration": "Leo just wants to watch his favorite show in peace, but his upstairs neighbor has other plans for the quiet night.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo sitting on couch, holding remote, smiling at TV screen, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "I just needed a quick twenty minute power nap to recharge my brain, but things went sideways really, really fast today.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo checks his wristwatch, smiles, and dives onto his soft bed., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "none"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 2,
       "imageFile": "",
       "animateInFlow": false,
       "animPreset": "impact-slam",
-      "vectorEffect": "shock-marks",
-      "narration": "Suddenly, a massive, bone-rattling thump shakes the entire apartment floor, causing his TV to flicker and his coffee to spill everywhere.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo jolting upward, coffee mug flying into the air, 9:16 vertical aspect ratio, no text, no letters.",
+      "vectorEffect": "none",
+      "narration": "I set my phone alarm for exactly twenty minutes, closed my eyes, and prepared for a very short, refreshing little rest.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo taps his phone screen aggressively then flops back down., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "subtle-shake",
-      "sfx": "vine-boom"
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 3,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "panic-shake",
-      "vectorEffect": "anger-vein",
-      "narration": "He stares at the ceiling with pure annoyance, wondering if a bowling team just moved into the apartment directly above him.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo looking up, eyes narrowed, veins popping on forehead, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
-      "sfx": "whoosh"
+      "animPreset": "bouncy-talk",
+      "vectorEffect": "none",
+      "narration": "The room was quiet, the sun was bright, and I drifted off into what I thought was just a brief moment.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo is snoring with a Zzz icon floating above his head., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "none"
     },
     {
       "sceneNumber": 4,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "whip-pan",
-      "vectorEffect": "none",
-      "narration": "Determined to reclaim his peace, Leo grabs his trusty broom and marches toward the center of the living room rug.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo grabbing broom, walking with heavy, determined steps, 9:16 vertical aspect ratio, no text, no letters.",
+      "animPreset": "panic-shake",
+      "vectorEffect": "shock-marks",
+      "narration": "Suddenly, the sun started moving across the sky at an impossible, terrifying speed, like a time-lapse video from a crazy movie.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Background sun zips across the sky like a strobe light., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "pan-right",
       "sfx": "whoosh"
     },
@@ -64,12 +64,12 @@
       "sceneNumber": 5,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "impact-slam",
-      "vectorEffect": "anger-vein",
-      "narration": "With a burst of righteous anger, he jabs the broom handle against the ceiling, creating a loud, echoing wooden thud sound.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo jabbing broom upward with both hands, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "animPreset": "panic-shake",
+      "vectorEffect": "none",
+      "narration": "The moon appeared and vanished, then the sun rose again, repeating this cycle over and over while I just kept sleeping.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Day and night cycle rapidly flashes in the bedroom window., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 6,
@@ -77,43 +77,43 @@
       "animateInFlow": false,
       "animPreset": "bouncy-talk",
       "vectorEffect": "none",
-      "narration": "He waits, holding his breath, listening intently to see if the message was received by the mysterious giant upstairs.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo standing still, ear tilted toward the ceiling, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
-      "sfx": "clock-tick"
+      "narration": "My body felt heavy, like I was stuck in a deep, dark abyss of slumber that refused to let me wake up.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo is seen buried under layers of thick, growing blankets., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
+      "sfx": "none"
     },
     {
       "sceneNumber": 7,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "impact-slam",
-      "vectorEffect": "shock-marks",
-      "narration": "A split second later, the ceiling taps back twice, a clear and defiant response to his initial attempt at silence.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Ceiling vibrating slightly, two rhythmic thumps appear as text, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-out",
-      "sfx": "pop"
+      "animPreset": "bouncy-talk",
+      "vectorEffect": "none",
+      "narration": "The walls of my bedroom started gathering dust, and shadows stretched long across the floorboards as time slipped away from me.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Spiderwebs begin appearing on the corners of the room., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-left",
+      "sfx": "none"
     },
     {
       "sceneNumber": 8,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "panic-shake",
-      "vectorEffect": "anger-vein",
-      "narration": "Leo’s jaw drops in disbelief as he realizes this is no longer a simple mistake, but an all-out war.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo face turning red, steam coming from ears, 9:16 vertical aspect ratio, no text, no letters.",
+      "animPreset": "dramatic-zoom",
+      "vectorEffect": "shock-marks",
+      "narration": "I didn't realize that my twenty minutes had turned into hours, and those hours were slowly turning into entire long days.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: A calendar on the wall flips pages rapidly by itself., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 9,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "impact-slam",
-      "vectorEffect": "anger-vein",
-      "narration": "He grips the broom tighter and slams it into the ceiling with double the force, determined to win this battle.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo jumping and slamming broom handle against ceiling, 9:16 vertical aspect ratio, no text, no letters.",
+      "animPreset": "bouncy-talk",
+      "vectorEffect": "none",
+      "narration": "My necktie started looking a bit dusty, and I swear I could hear the house settling as if years were passing by.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo's red necktie turns dull and faded in color., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "subtle-shake",
-      "sfx": "vine-boom"
+      "sfx": "none"
     },
     {
       "sceneNumber": 10,
@@ -121,65 +121,65 @@
       "animateInFlow": false,
       "animPreset": "panic-shake",
       "vectorEffect": "shock-marks",
-      "narration": "The ceiling responds instantly, but this time it sounds like a literal herd of elephants practicing the Macarena dance routine.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Ceiling shaking violently, plaster dust falling down, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
-      "sfx": "whoosh"
+      "narration": "Finally, the alarm on my phone started ringing, but it sounded distorted and ancient, like it came from a distant galaxy.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Phone screen is cracked and glowing with a dim light., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 11,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "whip-pan",
-      "vectorEffect": "none",
-      "narration": "Leo watches in horror as his light fixture begins to sway like a pendulum in a violent, high-speed hurricane wind.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Light fixture swinging wildly above Leo’s head, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-out",
-      "sfx": "whoosh"
+      "animPreset": "panic-shake",
+      "vectorEffect": "shock-marks",
+      "narration": "I reached out to hit the snooze button, but my hand was covered in thick, grey cobwebs and felt incredibly stiff.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo's hand reaches out, shaking off heavy dust., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
+      "sfx": "none"
     },
     {
       "sceneNumber": 12,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "panic-shake",
-      "vectorEffect": "sweat-drops",
-      "narration": "He tries to hold his ground, but the sheer volume of the stomping makes his furniture vibrate across the floorboards.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo standing firm, furniture sliding left and right, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "subtle-shake",
+      "animPreset": "impact-slam",
+      "vectorEffect": "shock-marks",
+      "narration": "I sat up, and my chin hit something long and scratchy; I had grown a beard down to the floor while napping.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo sits up, revealing a massive, floor-length stickman beard., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
       "sfx": "vine-boom"
     },
     {
       "sceneNumber": 13,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "bouncy-talk",
-      "vectorEffect": "none",
-      "narration": "Suddenly, a look of total defeat washes over his face as he realizes the neighbor is simply unstoppable tonight.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo shoulders slumping, broom lowering to the floor, 9:16 vertical aspect ratio, no text, no letters.",
+      "animPreset": "panic-shake",
+      "vectorEffect": "sweat-drops",
+      "narration": "I looked at my phone screen, and the date was three years in the future, which made my stomach drop instantly.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo holds the phone, eyes wide, sweating profusely., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "whoosh"
+      "sfx": "none"
     },
     {
       "sceneNumber": 14,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "bouncy-talk",
-      "vectorEffect": "none",
-      "narration": "A wild, manic grin spreads across his face as he decides that if he cannot beat them, he will join.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo looking up with a crazy, wide-eyed smile, 9:16 vertical aspect ratio, no text, no letters.",
-      "motion": "zoom-in",
-      "sfx": "pop"
+      "animPreset": "panic-shake",
+      "vectorEffect": "shock-marks",
+      "narration": "I checked the calendar on the wall, and sure enough, I had missed holidays, birthdays, and probably my own life events.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo frantically flips through a calendar showing 2027., 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 15,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "impact-slam",
+      "animPreset": "bouncy-talk",
       "vectorEffect": "none",
-      "narration": "He starts tapping his broom in perfect, aggressive rhythm with the loud, thumping beats coming from the floor above him.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo dancing while tapping broom to the ceiling beat, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "The room looked like a museum exhibit of my life, with cobwebs everywhere and my old stuff covered in thick layers.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Wide shot of the room filled with dust and old trash., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "pan-right",
-      "sfx": "vine-boom"
+      "sfx": "none"
     },
     {
       "sceneNumber": 16,
@@ -187,19 +187,19 @@
       "animateInFlow": false,
       "animPreset": "panic-shake",
       "vectorEffect": "sweat-drops",
-      "narration": "The entire room becomes a chaotic dance floor, with Leo losing his mind while the upstairs neighbor keeps the tempo.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo spinning around, hitting the ceiling in time, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "I tried to stand up, but my legs were so asleep that I just wobbled like a piece of cooked spaghetti.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo stands, legs bending in impossible, rubbery ways., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "subtle-shake",
-      "sfx": "whoosh"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 17,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "impact-slam",
-      "vectorEffect": "sweat-drops",
-      "narration": "He is now fully committed to the Macarena, sweat flying as he taps, oblivious to his sanity slowly slipping away.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo panting, broom moving like a drumstick, 9:16 vertical aspect ratio, no text, no letters.",
+      "animPreset": "dramatic-zoom",
+      "vectorEffect": "shock-marks",
+      "narration": "I realized that the quick nap was actually a time travel trap, and I was never going to get those years back.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo stares into the camera with a hollow, empty expression., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
       "sfx": "vine-boom"
     },
@@ -207,10 +207,10 @@
       "sceneNumber": 18,
       "imageFile": "",
       "animateInFlow": false,
-      "animPreset": "bouncy-talk",
+      "animPreset": "impact-slam",
       "vectorEffect": "none",
-      "narration": "The video ends with him exhausted on the floor, still tapping, as the neighbor finally stops the music completely.",
-      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. Neighbor: bulky gray stickman silhouette. SCENE ACTION: Leo collapsed on floor, one hand weakly tapping broom, 9:16 vertical aspect ratio, no text, no letters.",
+      "narration": "Lesson learned: never set an alarm for a nap, or you might wake up in a completely different decade entirely.",
+      "flowImagePrompt": "Expressive 2D stickman cartoon illustration style, bold hand-drawn black-ink stick-figure characters with white round heads and oversized expressive cartoon eyes, clean minimalist pastel-shaded comic background, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Leo: black-ink stickman, round white head, big cartoon eyes, 3 spiky hairs, bright red necktie. SCENE ACTION: Leo collapses back onto the bed and pulls the blanket up., 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-out",
       "sfx": "pop"
     }
