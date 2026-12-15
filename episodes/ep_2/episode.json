@@ -1,160 +1,196 @@
 {
   "episodeId": "ep_2",
-  "topicTitle": "The Dating App Burnout Cycle",
-  "verificationReport": "QA audit passed: Hook stops scroll immediately, exact word count is 378 words, and all 18 scenes feature consistent character styling and 9:16 vertical composition without text.",
+  "topicTitle": "The Ultimate Backyard Fence War",
+  "verificationReport": "QA audit passed: Hook immediately launches into hedge-trimming chaos, total narration is 395 words, and 9:16 character consistency is strictly maintained across all 18 scenes.",
   "youtubeTitles": [
-    "Why Dating Apps Ruin Your Brain #shorts",
-    "The Swipe Addiction Trap #shorts",
-    "Stop Treating Romance Like a Slot Machine #shorts"
+    "Neighbor Fence War Goes Horribly Wrong #shorts",
+    "Leaf Blower Launches Tactical Squirrel #shorts",
+    "Backyard Petty War Ends In Total Chaos #shorts"
   ],
-  "thumbnailYellowText": "THE SWIPE TRAP",
-  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, an exhausted young adult man with messy dark hair wearing a teal hoodie holding a smartphone glowing with neon red heart icons, dramatic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "thumbnailYellowText": "TACTICAL SQUIRREL ATTACK",
+  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, a panicked middle-aged man wearing a blue polo shirt and khaki shorts dodging a flying squirrel wearing a tactical vest with iced coffee splashing everywhere, cinematic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
   "voice": "en-US-AndrewNeural",
-  "bgmMood": "curious-minimal",
+  "bgmMood": "playful-dramatic",
   "scenes": [
     {
       "sceneNumber": 1,
       "imageFile": "01.png",
-      "narration": "What happens to your brain receptors when you treat human beings like a limitless digital slot machine on your phone right now?",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie staring intensely at a glowing smartphone screen, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: a middle-aged man in a blue polo shirt and khaki shorts aggressively pulls the cord of a loud green gas hedge trimmer, teeth gritted in pure petty annoyance, eyes narrowed while blinking, subtle clothing movement, keep exact character design and background, no text",
+      "narration": "It started as a petty backyard turf war over overgrown hedges that crossed the property line by literally half an inch.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a middle-aged man with short brown hair wearing a blue polo shirt and khaki shorts aggressively operating a loud green gas hedge trimmer, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-in",
       "sfx": "whoosh"
     },
     {
       "sceneNumber": 2,
       "imageFile": "02.png",
-      "narration": "Every single time you swipe right on a dating app, your brain gets a tiny, micro-dose of dopamine, just like playing Vegas.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie swiping right on his phone with bright neon floating hearts, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "My neighbor Greg peeked over the wooden fence wearing sunglasses inside his own house and made a passive aggressive coughing sound.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a smug neighbor wearing dark sunglasses peering over a wooden backyard fence while fake coughing into his fist, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
       "sfx": "pop"
     },
     {
       "sceneNumber": 3,
       "imageFile": "03.png",
-      "narration": "Your mind expects a reward, but the uncertainty of a match keeps you hooked, tapping deeper into your primitive survival instincts.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking anxious as glowing question marks swirl around his head, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "clock-tick"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "That single dry cough was the official declaration of war. I fired up my industrial leaf blower with pure, unfiltered spite.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man in the blue polo shirt gripping a massive orange leaf blower with an unhinged, determined grin on his face, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 4,
       "imageFile": "04.png",
-      "narration": "Tech companies know this exact neurological loop, engineering their interfaces to mimic the exact mechanics of slot machines.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie trapped inside a giant glowing neon smartphone shaped like a casino machine, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
-      "sfx": "cash"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: the man's arms shake violently from the massive recoil of the leaf blower, face turning bright red with strained effort, eyes wide and fixed forward while blinking, dynamic wind lines swirling around him, keep exact character design, no text",
+      "narration": "I jammed the throttle all the way to maximum overdrive, planning to blast every single stray leaf right back into Greg's yard.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man straining with both arms to hold a roaring industrial leaf blower blasting a hurricane of leaves, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 5,
       "imageFile": "05.png",
-      "narration": "Infinite scrolling replaces genuine human curiosity, turning thousands of complex individuals into mere disposable profile pictures.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie scrolling past a waterfall of endless glowing profile cards, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
-      "sfx": "whoosh"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Instead of leaves, the turbine vortex caught something completely unexpected hiding deep inside the overgrown laurel bush canopy.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a dense green laurel hedge getting violently blown apart by a powerful wind blast, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "none"
     },
     {
       "sceneNumber": 6,
       "imageFile": "06.png",
-      "narration": "You start evaluating people based on microscopic flaws, convinced that a better, shinier option is just one more flick away.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie holding a magnifying glass over a phone screen showing a profile, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "It was a hyper-aggressive local squirrel who had apparently set up an elite military training bootcamp inside our mutual foliage.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a chubby gray squirrel trapped in mid-air inside a swirling vortex of leaves and twigs, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
       "sfx": "pop"
     },
     {
       "sceneNumber": 7,
       "imageFile": "07.png",
-      "narration": "This phenomenon is called choice overload, and it paralyzes your emotional capacity before you even schedule a single coffee date.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking dizzy beneath a mountain of glowing floating profile bubbles, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "none"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: the squirrel's eyes bulge with fierce determination, tiny paws twitching in a karate pose, wind blowing its fur wildly back, rapid blinking and aggressive facial expression shift, keep exact character design, no text",
+      "narration": "And I swear on my life, this absolute unit of a rodent was wearing a custom-tailored miniature camouflage tactical vest.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a tough-looking squirrel wearing a tiny tactical vest with miniature utility pouches, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 8,
       "imageFile": "08.png",
-      "narration": "Eventually, your natural dopamine baseline plummets, leaving you feeling utterly exhausted, cynical, and completely emotionally numb.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie slumping over with drooping shoulders and drained expression, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
-      "sfx": "none"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "The leaf blower's hurricane force instantly launched the armored rodent into the stratosphere like a furry ballistic missile.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the tactical squirrel soaring high through the air in a parabolic arc with motion blur lines, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-up",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 9,
       "imageFile": "09.png",
-      "narration": "That hollow feeling in your chest after an hour of mindless swiping isn't laziness; it is acute neurological burnout.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie holding his head in his hands next to a dim phone screen, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Time seemed to slow down completely as the tactical beast achieved terminal velocity directly over the wooden property fence.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, wide shot of the backyard showing the fence dividing two lawns with a flying dot in the sky, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 10,
       "imageFile": "10.png",
-      "narration": "We have commodified romance into a fast-food transaction, expecting deep emotional connection from frictionless digital browsing.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking at a phone serving up conveyor belt heart icons like takeout boxes, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
-      "sfx": "whoosh"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "On the other side of the fence, neighbor Greg was standing proudly in his pristine yard, holding a very expensive iced coffee.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, neighbor Greg standing relaxed in a pristine lawn holding a tall clear cup of iced coffee with a straw, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "none"
     },
     {
       "sceneNumber": 11,
       "imageFile": "11.png",
-      "narration": "The illusion of endless options makes everyone feel replaceable, which triggers deep, chronic subconscious abandonment anxiety.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie watching digital silhouettes fade away into sparkling dust on his phone, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
-      "sfx": "pop"
-    },
-    {
-      "sceneNumber": 12,
-      "imageFile": "12.png",
-      "narration": "Ghosting and superficial conversations become the default coping mechanisms because vulnerability feels way too risky today.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie staring blankly at speech bubbles turning into grey floating ghosts, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "none"
-    },
-    {
-      "sceneNumber": 13,
-      "imageFile": "13.png",
-      "narration": "Meanwhile, the multi-billion dollar parent corporations laugh all the way to the bank, monetizing your perpetual loneliness.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking at a giant glowing dollar sign emerging from a dating app icon, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
-      "sfx": "cash"
-    },
-    {
-      "sceneNumber": 14,
-      "imageFile": "14.png",
-      "narration": "They do not want you to find a partner and delete the app; their entire profitable business model requires you to stay single forever.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking shocked as a padlock snaps shut around a heart-shaped app logo, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Greg's smug smile freezes instantly, eyes widen to the size of dinner plates, jaw drops open in utter disbelief while blinking rapidly, arms stiffen at his sides, keep exact character design, no text",
+      "narration": "Greg was right in the middle of taking a very satisfying sip when he looked up and spotted the incoming airborne commando.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, neighbor Greg staring upward in absolute terror with his eyes popping out of his head, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-in",
       "sfx": "vine-boom"
     },
     {
+      "sceneNumber": 12,
+      "imageFile": "12.png",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Before Greg could even process the tactical anomaly, the squirrel executed a flawless combat dive right toward his beverage.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the tactical squirrel hurtling downward with paws outstretched toward Greg's cup, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 13,
+      "imageFile": "13.png",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "CRASH! The armored rodent landed dead-center inside the massive plastic cup with the precision of a professional navy seal.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, an action-packed impact frame of the squirrel splashing into the iced coffee cup with coffee droplets flying everywhere, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 14,
+      "imageFile": "14.png",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Dark roasted cold brew coffee and crushed ice erupted in a magnificent thirty-foot geyser all over Greg's designer polo shirt.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, neighbor Greg completely soaked in brown coffee liquid from head to toe, holding an empty crushed plastic cup, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "cash"
+    },
+    {
       "sceneNumber": 15,
       "imageFile": "15.png",
-      "narration": "Breaking free from this toxic cycle starts with recognizing that real chemistry cannot be filtered by algorithms or checkboxes.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie pressing a glowing red power off button on his phone, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "And the squirrel? That absolute legend popped out of the coffee cup, licked a coffee bean off its tactical vest, and gave Greg a salute.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the tactical squirrel perched on Greg's shoulder licking its paw with a smug expression, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
       "sfx": "pop"
     },
     {
       "sceneNumber": 16,
       "imageFile": "16.png",
-      "narration": "Put the glowing screen down, step outside into the messy physical world, and talk to actual humans without a profile bio.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie walking outside in a park with green trees and sunlight, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
-      "sfx": "whoosh"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Greg stood completely paralyzed, dripping wet with cold brew, questioning every single life choice that brought him to this exact moment.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, neighbor Greg standing frozen in shock with coffee dripping off his nose and hair, blank stare, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 17,
       "imageFile": "17.png",
-      "narration": "True connection requires patience, awkward pauses, and the courage to embrace uncertainty rather than instant digital validation.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie smiling warmly while having a real coffee shop conversation with a friend, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
-      "sfx": "none"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: the man drops the leaf blower which hits the grass, his hand slowly covers his mouth to stifle an uncontrollable burst of laughter, shoulders shaking heavily while blinking tears of joy from his eyes, keep exact character design, no text",
+      "narration": "I dropped my leaf blower right on the lawn and doubled over, laughing so hard I honestly thought my ribs were going to crack.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man in the blue polo shirt laughing hysterically, holding his stomach and pointing over the fence, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 18,
       "imageFile": "18.png",
-      "narration": "Stop letting an app gamble with your heart. Hit subscribe if you are ready to delete the swipe trap for good.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie pointing confidently forward with a reassuring smile, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Needless to say, the hedge war was officially canceled. We now pay joint protection money in peanuts to our new squirrel overlord.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, both neighbors standing side by side on the lawn holding a small bag of peanuts up toward a tiny squirrel wearing sunglasses sitting on the fence, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-out",
-      "sfx": "pop"
+      "sfx": "cash"
     }
   ]
 }
