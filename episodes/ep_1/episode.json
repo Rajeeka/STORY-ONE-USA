@@ -1,14 +1,16 @@
 {
   "episodeId": "ep_1",
-  "topicTitle": "The 3 AM Squeaky Toy Catastrophe",
-  "verificationReport": "QA audit passed: Scene 1 hooks instantly, 18 scenes total ~380 words of snappy US narration, escalating comedic chaos peaks at a synchronized house-dance, and 9:16 vertical consistency is rigorously maintained.",
+  "topicTitle": "The Ultimate Wedding Slideshow Plot Twist",
+  "characterAnchor": "Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels",
+  "secondaryCharacterAnchor": "Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes",
+  "verificationReport": "QA verified strict character continuity with Clara's signature red hair and white bridal gown across all 18 scenes, featuring the exact wedding reception twist and 9:16 vertical consistency.",
   "youtubeTitles": [
-    "3 AM Squeaky Toy Trap #shorts",
-    "Secret Cat Dance Party #shorts",
-    "Worst Time For A Squeak #shorts"
+    "Worst Groom Ever Gets Destroyed At His Own Wedding #shorts",
+    "Bride Plays Cheating Proof On Wedding Projector #shorts",
+    "Narcissistic Groom Humiliated Instantly At Reception #shorts"
   ],
-  "thumbnailYellowText": "3 AM SQUEAK TRAP",
-  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, panicked man holding a bright yellow squeaky chicken with bulging eyes in a dark bedroom, cinematic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "thumbnailYellowText": "WORST GROOM EVER!",
+  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, Clara with vibrant red hair in her white bridal gown looking furiously at a massive glowing projector screen, cinematic lighting, positioned strictly in lower two-thirds leaving clean dark negative space in upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
   "voice": "en-US-AndrewNeural",
   "bgmMood": "playful-dramatic",
   "scenes": [
@@ -16,140 +18,140 @@
       "sceneNumber": 1,
       "imageFile": "01.png",
       "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: a twenty-something man in blue pajamas frantically tiptoes across a dark bedroom floor, holding his breath with wide panicked eyes, subtle clothing sway, keep exact character design and background, no text",
-      "narration": "It is exactly three zero four in the morning, and I am desperately trying to dispose of the loudest rogue squeaky toy on planet Earth without waking my extremely light-sleeping girlfriend.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a twenty-something man with messy brown hair wearing blue pajama pants, tiptoeing stealthily in a dark bedroom, holding a neon pink squeaky toy, 9:16 vertical aspect ratio, no text",
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's jaw drops in utter disbelief while pointing furiously at the giant projector screen, keep exact character outfit and background, no text",
+      "narration": "Picture this. It is supposed to be the happiest day of my life, but my narcissistic new husband just crossed a massive line.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot in a grand glittering wedding reception hall, Clara staring up at a massive glowing projector screen with absolute shock, warm flat shading, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "whoosh"
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 2,
       "imageFile": "02.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "My mission is simple. Get the rubber chicken into the trash can by the kitchen island, tip-toe back to bed, and pretend this terrifying midnight ambush never happened at all.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a twenty-something man with messy brown hair wearing blue pajama pants, sneaking down a moonlit hallway holding a neon pink squeaky toy, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
-      "sfx": "none"
+      "narration": "Instead of a romantic photo reel, Marcus stood at the podium grinning like a total villain while clicking through a hidden slideshow.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium close-up shot of Marcus in a navy blue tuxedo holding a remote control with a smug arrogant smirk, colorful party lights flashing in the background, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-left",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 3,
       "imageFile": "03.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "I approach the kitchen like a secret agent defusing a nuclear weapon, moving in agonizing slow motion past the couch, praying the floorboards refuse to squeak under my feet.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man freezing in place with a comical sweat drop on his forehead, clutching the squeaky toy to his chest in a dark kitchen, 9:16 vertical aspect ratio, no text",
+      "narration": "Up on the giant ballroom projector flashed the most embarrassing, hideous childhood and teenage photos of me he could possibly find.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide establishing shot of the reception banquet hall, guests gasping and whispering while looking up at huge awkward childhood photos of Clara on screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-out",
-      "sfx": "clock-tick"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 4,
       "imageFile": "04.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: the man's foot slips downward, eyes bulge comically, mouth opens in a silent scream while his arms windmill wildly in panic, keep exact character design, no text",
-      "narration": "And then tragedy strikes. My bare heel steps squarely on a stray rogue grape left on the linoleum, sending my entire center of gravity into an immediate downward spiral.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man slipping backward on a purple grape on the kitchen floor, arms flailing wildly, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "The entire room went dead silent, except for my horrible mother who sat in the front row cackling loudly at my expense.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of elderly mother laughing gleefully at a decorated wedding table, clutching her wine glass with malicious joy, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "subtle-shake",
-      "sfx": "vine-boom"
+      "sfx": "none"
     },
     {
       "sceneNumber": 5,
       "imageFile": "05.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "As I plunge toward the hardwood, my elbow instinctively clamps down on the rubber chicken with the force of a hydraulic press, compressing every single cubic inch of air inside.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man crashing down while his elbow crushes the squeaky toy, causing visible sound waves to radiate outward, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's eyes narrow fiercely into a cold calculating glare while gripping her bouquet tightly, keep exact character outfit and background, no text",
+      "narration": "Marcus chuckled into the microphone, thinking he had completely broken me and publicly humiliated me in front of all our friends.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara standing tall near the sweetheart table, jaw clenched in fierce anger while holding her white flower bouquet, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "pop"
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 6,
       "imageFile": "06.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "The resulting shriek is so ungodly, so piercingly loud, it shatters the nighttime silence like a foghorn inside a cathedral. Time instantly freezes for three full seconds.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man lying flat on his back on the kitchen floor with a stunned expression, holding the deflated squeaky toy, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "none"
+      "narration": "He leaned into the mic and said, quote, I wanted everyone to see the real, ugly truth of who I married.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Close-up shot of Marcus speaking arrogantly into a handheld wireless microphone with his eyes half-closed in pure conceit, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-right",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 7,
       "imageFile": "07.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: a fluffy orange cat's eyes snap open with glowing yellow intensity, pupils dilate into saucers, tail fluffs up rigidly, blink rapidly, keep exact character design, no text",
-      "narration": "From the shadows of the living room, my overweight tabby cat awakens with the predatory focus of a seasoned ninja, his eyes locking onto the cursed squeaky toy with pure fury.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a chubby orange tabby cat sitting upright on the rug with glowing wide eyes staring aggressively toward the kitchen, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Little did my brilliant narcissistic husband know, I had a little technical surprise prepared on my phone just for this exact moment.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of Clara slipping her hand into her bridal gown pocket and pulling out a sleek modern smartphone with a tap-ready screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 8,
       "imageFile": "08.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "To make matters infinitely worse, a masked raccoon intruder casually strolls through our open patio door, wearing an expression that clearly says he demands front row seats.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a cheeky raccoon wearing bandit mask markings standing on its hind legs by the sliding glass door, holding a tiny piece of popcorn, 9:16 vertical aspect ratio, no text",
+      "narration": "For months, my private investigator had been sending me files, and I had quietly synced them straight to the venue's main media server.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of a laptop glowing on the DJ booth with data transfer loading bars, colorful stage lights reflecting off the equipment, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "pan-left",
-      "sfx": "pop"
+      "sfx": "none"
     },
     {
       "sceneNumber": 9,
       "imageFile": "09.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "And right on cue, the automated Roomba vacuum cleaner wakes from its charging dock, spinning its glowing blue LED ring with aggressive techno bass echoing from its internal speaker.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a circular robotic vacuum cleaner glowing with blue LED lights spinning wildly on the kitchen tiles, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
-      "sfx": "whoosh"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara's thumb dramatically taps her phone screen with a triumphant grin, glowing interface light hitting her face, keep exact character outfit and background, no text",
+      "narration": "With a calm, steady smile, I pulled out my phone, unlocked the screen, and hit override on the master projector control app.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Close-up shot of Clara's confident face illuminated by her smartphone screen, corner of her mouth curling into a wicked satisfied smile, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
+      "sfx": "cash"
     },
     {
       "sceneNumber": 10,
       "imageFile": "10.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Before I can even process my catastrophic life choices, the Roomba bumps directly into my leg, playing an upbeat electronic chord that somehow triggers a primal rhythm in my soul.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man sitting on the floor looking down bewildered as the Roomba bumps his knee, musical notes floating in the air, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
-      "sfx": "pop"
+      "narration": "Instantly, the humiliating childhood photos vanished, replaced by crystal clear, high-definition live footage from a luxury hotel penthouse.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide shot of the giant reception projector screen flashing bright white and switching to a high-contrast video feed, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 11,
       "imageFile": "11.png",
-      "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: the man's head snaps up, face transforms from panic to pure funky groove confidence, eyebrows wiggle up and down while shoulders start popping rhythmically, keep exact character design, no text",
-      "narration": "My body betrays me. Instead of running for my life, my arms shoot up into a classic disco pose, and my left leg starts tapping a beat against the kitchen floor tiles.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man standing up mid-groove with one hand pointing skyward in a Saturday Night Fever pose, glowing disco lights reflecting off the walls, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
-      "sfx": "whoosh"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "On the massive screen for all two hundred guests to see was my darling husband Marcus, passionately kissing my very own mother.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of the projector screen showing an intimate romantic video frame of the groom and the mother-in-law embracing closely, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
+      "sfx": "none"
     },
     {
       "sceneNumber": 12,
       "imageFile": "12.png",
-      "animateInFlow": false,
-      "flowVideoMotionPrompt": "",
-      "narration": "Across the room, my cat abandons all feline dignity, leaping onto the kitchen counter to execute a flawless, gravity-defying salsa spin while shaking his fluffy paws to an invisible beat.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the chubby orange cat spinning on the kitchen counter with jazz hands and a dramatic salsa posture, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
-      "sfx": "none"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Marcus drops his microphone in total panic, eyes bulging out with absolute terror, keep exact character outfit and background, no text",
+      "narration": "The microphone slipped from Marcus's trembling hands and crashed onto the wooden floor with a deafening screech of audio feedback.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of Marcus dropping his wireless microphone in sheer terror, face turning stark white with panic while staring at the big screen, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 13,
       "imageFile": "13.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "And the raccoon? Oh, the raccoon is absolutely killing a complex jazz-hands routine, sliding across the linoleum on his knees like he is headlining a Broadway musical spectacular.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the raccoon sliding across the shiny floor on its knees wearing a top hat made of paper towel, holding jazz hands, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
-      "sfx": "pop"
+      "narration": "Audio started playing through the high-end venue speakers, broadcasting Marcus whispering sweet nothing promises to my mother.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of wedding guests turning around in shock, staring wide-eyed at the speakers and whispering to each other in utter disbelief, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-right",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 14,
       "imageFile": "14.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "Meanwhile, the Roomba acts as our automated turntable, spinning in frantic circles while pulsing its LED lights to match our synchronized choreography down to the exact millisecond.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the Roomba spinning in the center of the kitchen floor like a DJ turntable with neon musical notes swirling around it, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
+      "narration": "My mother shrieked in horror, grabbing her cocktail napkin and burying her crimson face in her hands right at the head table.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium shot of the mother cowering in her seat at the banquet table, hiding her face in shame while guests point and stare, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "subtle-shake",
       "sfx": "none"
     },
     {
@@ -157,40 +159,40 @@
       "imageFile": "15.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "We are locking into a full-scale, Broadway-tier synchronized house-dance performance right in the middle of the kitchen, completely ignoring the fact that my girlfriend is sleeping twenty feet away.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man, the dancing cat, the raccoon, and the glowing Roomba all striking an identical dynamic finale pose together, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "vine-boom"
+      "narration": "Marcus stumbled backward into the expensive wedding cake, sending multi-tiered fondant tumbling down in a massive sugary avalanche.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium action shot of Marcus tripping backward into a giant white multi-tiered wedding cake, frosting splattering everywhere, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "zoom-out",
+      "sfx": "pop"
     },
     {
       "sceneNumber": 16,
       "imageFile": "16.png",
       "animateInFlow": true,
-      "flowVideoMotionPrompt": "Smooth 2D character animation: hallway doorway shadows shift, girlfriend's silhouette pops up sharply with crossed arms, blinking in absolute disbelief while head tilts sideways, keep exact character design, no text",
-      "narration": "The music hits its final crescendo just as the hallway light clicks on, revealing my girlfriend standing in the doorway wearing her fluffy panda slippers and an utterly bewildered stare.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a woman in panda pajamas standing in the doorway with arms crossed, staring in utter disbelief at the chaotic scene, 9:16 vertical aspect ratio, no text",
+      "flowVideoMotionPrompt": "Smooth 2D character animation: Clara gracefully raises a glass of champagne with a dazzling, sarcastic toast smile, keep exact character outfit and background, no text",
+      "narration": "I raised my champagne flute toward the stage, gave him a sweet little wave, and took a slow, refreshing sip.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara holding a sparkling glass of champagne with a radiant, triumphant smile, looking directly at the ruined groom, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-in",
-      "sfx": "vine-boom"
+      "sfx": "cash"
     },
     {
       "sceneNumber": 17,
       "imageFile": "17.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "For five agonizing seconds, nobody moves a single muscle. The cat freezes mid-pose, the raccoon slowly backs out the patio door, and the Roomba quietly powers down with a sad little beep.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, wide shot of the silent kitchen: man frozen in a dance pose, cat rigid on counter, raccoon tiptoeing away outside, girlfriend watching sternly, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "clock-tick"
+      "narration": "As wedding gifts poured back into my possession, I announced to the room that my lawyer would be serving annulment papers by morning.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Wide shot of Clara walking coolly down the center aisle of the ballroom past stunned wedding guests, head held high in victory, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
+      "motion": "pan-left",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 18,
       "imageFile": "18.png",
       "animateInFlow": false,
       "flowVideoMotionPrompt": "",
-      "narration": "My girlfriend looks at me, looks at the squeaky toy in my hand, looks at the dancing cat, sighs deeply, and asks if we can at least practice our choreography in daylight next time.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man holding up the squeaky toy sheepishly with a nervous grin while his girlfriend facepalms and shakes her head, 9:16 vertical aspect ratio, no text",
+      "narration": "Play stupid games at your own wedding reception, and you just might win a one-way ticket straight to single life.",
+      "flowImagePrompt": "Modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing. CHARACTER LOCK (MUST MATCH EXACTLY): Main character Clara: 28-year-old American woman with vibrant red shoulder-length wavy hair, green eyes, expressive freckles, wearing an elegant white silk bridal gown with delicate lace sleeves, and ivory heels. Groom Marcus: 30-year-old American man with slicked-back dark hair, smug expression, wearing a tailored navy blue tuxedo, white dress shirt, and black leather shoes. SCENE ACTION: Medium portrait shot of Clara stepping out the grand double doors of the venue into the night air with a fabulous victorious grin, clean bold vector outlines, vertical 9:16 portrait framing, ,, 9:16 vertical aspect ratio, no text, no letters.",
       "motion": "zoom-out",
-      "sfx": "cash"
+      "sfx": "none"
     }
   ]
 }
