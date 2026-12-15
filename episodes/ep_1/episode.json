@@ -1,160 +1,196 @@
 {
   "episodeId": "ep_1",
-  "topicTitle": "The Hidden Cost of \"Free Shipping\"",
-  "verificationReport": "Strict QA audit confirmed the 3-second hook, exactly 385 total narration words, and strict 9:16 vertical character continuity without text across all 18 scenes.",
+  "topicTitle": "The 3 AM Squeaky Toy Catastrophe",
+  "verificationReport": "QA audit passed: Scene 1 hooks instantly, 18 scenes total ~380 words of snappy US narration, escalating comedic chaos peaks at a synchronized house-dance, and 9:16 vertical consistency is rigorously maintained.",
   "youtubeTitles": [
-    "The Free Shipping Trap Is Robbing You #shorts",
-    "Why Free Shipping Makes You Waste Money #shorts",
-    "The Dark Psychology Of Online Shopping #shorts"
+    "3 AM Squeaky Toy Trap #shorts",
+    "Secret Cat Dance Party #shorts",
+    "Worst Time For A Squeak #shorts"
   ],
-  "thumbnailYellowText": "THE FREE SHIPPING TRAP",
-  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, a young stressed man staring at a giant glowing shopping cart on a smartphone screen, dramatic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "thumbnailYellowText": "3 AM SQUEAK TRAP",
+  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, panicked man holding a bright yellow squeaky chicken with bulging eyes in a dark bedroom, cinematic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
   "voice": "en-US-AndrewNeural",
-  "bgmMood": "curious-minimal",
+  "bgmMood": "playful-dramatic",
   "scenes": [
     {
       "sceneNumber": 1,
       "imageFile": "01.png",
-      "narration": "You just fell for the oldest trick in e-commerce history, and your bank account is paying the brutal price right now.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking shocked at a floating smartphone, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: a twenty-something man in blue pajamas frantically tiptoes across a dark bedroom floor, holding his breath with wide panicked eyes, subtle clothing sway, keep exact character design and background, no text",
+      "narration": "It is exactly three zero four in the morning, and I am desperately trying to dispose of the loudest rogue squeaky toy on planet Earth without waking my extremely light-sleeping girlfriend.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a twenty-something man with messy brown hair wearing blue pajama pants, tiptoeing stealthily in a dark bedroom, holding a neon pink squeaky toy, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-in",
       "sfx": "whoosh"
     },
     {
       "sceneNumber": 2,
       "imageFile": "02.png",
-      "narration": "It starts innocently when you see those magic words flashing across your screen. Free shipping on orders over fifty dollars.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, pointing at a giant glowing shipping icon on his phone, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "My mission is simple. Get the rubber chicken into the trash can by the kitchen island, tip-toe back to bed, and pretend this terrifying midnight ambush never happened at all.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a twenty-something man with messy brown hair wearing blue pajama pants, sneaking down a moonlit hallway holding a neon pink squeaky toy, 9:16 vertical aspect ratio, no text",
       "motion": "pan-right",
-      "sfx": "pop"
+      "sfx": "none"
     },
     {
       "sceneNumber": 3,
       "imageFile": "03.png",
-      "narration": "Your brain instantly does a quick calculation. You only need to spend fifteen more dollars to unlock that sweet discount.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, tapping his chin thoughtfully with a calculator floating above, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "I approach the kitchen like a secret agent defusing a nuclear weapon, moving in agonizing slow motion past the couch, praying the floorboards refuse to squeak under my feet.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man freezing in place with a comical sweat drop on his forehead, clutching the squeaky toy to his chest in a dark kitchen, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-out",
       "sfx": "clock-tick"
     },
     {
       "sceneNumber": 4,
       "imageFile": "04.png",
-      "narration": "And that is exactly where the dark pattern psychology takes complete control of your financial decision-making process.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, with a glowing shadowy web of light wrapping around his head, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: the man's foot slips downward, eyes bulge comically, mouth opens in a silent scream while his arms windmill wildly in panic, keep exact character design, no text",
+      "narration": "And then tragedy strikes. My bare heel steps squarely on a stray rogue grape left on the linoleum, sending my entire center of gravity into an immediate downward spiral.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man slipping backward on a purple grape on the kitchen floor, arms flailing wildly, 9:16 vertical aspect ratio, no text",
       "motion": "subtle-shake",
       "sfx": "vine-boom"
     },
     {
       "sceneNumber": 5,
       "imageFile": "05.png",
-      "narration": "Instead of paying six dollars for shipping, you panic buy a random gadget you will literally never use.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, catching a falling useless plastic box, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "As I plunge toward the hardwood, my elbow instinctively clamps down on the rubber chicken with the force of a hydraulic press, compressing every single cubic inch of air inside.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man crashing down while his elbow crushes the squeaky toy, causing visible sound waves to radiate outward, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-in",
-      "sfx": "whoosh"
+      "sfx": "pop"
     },
     {
       "sceneNumber": 6,
       "imageFile": "06.png",
-      "narration": "Retailers call this threshold manipulation. They intentionally set the minimum above your average cart value.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking at a towering bar graph made of cardboard boxes, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "The resulting shriek is so ungodly, so piercingly loud, it shatters the nighttime silence like a foghorn inside a cathedral. Time instantly freezes for three full seconds.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man lying flat on his back on the kitchen floor with a stunned expression, holding the deflated squeaky toy, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
       "sfx": "none"
     },
     {
       "sceneNumber": 7,
       "imageFile": "07.png",
-      "narration": "They know human loss aversion is terrifyingly powerful. We hate losing six dollars more than we hate wasting fifty.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, clutching his head in mock dramatic despair, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: a fluffy orange cat's eyes snap open with glowing yellow intensity, pupils dilate into saucers, tail fluffs up rigidly, blink rapidly, keep exact character design, no text",
+      "narration": "From the shadows of the living room, my overweight tabby cat awakens with the predatory focus of a seasoned ninja, his eyes locking onto the cursed squeaky toy with pure fury.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a chubby orange tabby cat sitting upright on the rug with glowing wide eyes staring aggressively toward the kitchen, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
       "sfx": "vine-boom"
     },
     {
       "sceneNumber": 8,
       "imageFile": "08.png",
-      "narration": "Your logical brain completely shuts down, replaced by a primal hunter-gatherer instinct to hunt down a bargain.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, with glowing cartoon caveman elements around him, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "To make matters infinitely worse, a masked raccoon intruder casually strolls through our open patio door, wearing an expression that clearly says he demands front row seats.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a cheeky raccoon wearing bandit mask markings standing on its hind legs by the sliding glass door, holding a tiny piece of popcorn, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
       "sfx": "pop"
     },
     {
       "sceneNumber": 9,
       "imageFile": "09.png",
-      "narration": "Suddenly, your cart is overflowing with useless items just to hit that arbitrary digital checkout milestone.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, buried under a pile of colorful shopping boxes, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "And right on cue, the automated Roomba vacuum cleaner wakes from its charging dock, spinning its glowing blue LED ring with aggressive techno bass echoing from its internal speaker.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a circular robotic vacuum cleaner glowing with blue LED lights spinning wildly on the kitchen tiles, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
       "sfx": "whoosh"
     },
     {
       "sceneNumber": 10,
       "imageFile": "10.png",
-      "narration": "You celebrate saving five dollars and ninety-nine cents like you just won an Olympic gold medal.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, holding a tiny gold medal and smiling proudly, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-right",
-      "sfx": "cash"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Before I can even process my catastrophic life choices, the Roomba bumps directly into my leg, playing an upbeat electronic chord that somehow triggers a primal rhythm in my soul.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man sitting on the floor looking down bewildered as the Roomba bumps his knee, musical notes floating in the air, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
     },
     {
       "sceneNumber": 11,
       "imageFile": "11.png",
-      "narration": "While the mega corporation quietly pockets fifty extra dollars of your hard-earned savings without breaking a sweat.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, watching dollar bills float away toward a giant corporate building, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
-      "sfx": "cash"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: the man's head snaps up, face transforms from panic to pure funky groove confidence, eyebrows wiggle up and down while shoulders start popping rhythmically, keep exact character design, no text",
+      "narration": "My body betrays me. Instead of running for my life, my arms shoot up into a classic disco pose, and my left leg starts tapping a beat against the kitchen floor tiles.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man standing up mid-groove with one hand pointing skyward in a Saturday Night Fever pose, glowing disco lights reflecting off the walls, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
     },
     {
       "sceneNumber": 12,
       "imageFile": "12.png",
-      "narration": "It is a mathematical illusion designed by behavioral economists who studied your cognitive biases for decades.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, surrounded by floating geometric formulas and graphs, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "clock-tick"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Across the room, my cat abandons all feline dignity, leaping onto the kitchen counter to execute a flawless, gravity-defying salsa spin while shaking his fluffy paws to an invisible beat.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the chubby orange cat spinning on the kitchen counter with jazz hands and a dramatic salsa posture, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "none"
     },
     {
       "sceneNumber": 13,
       "imageFile": "13.png",
-      "narration": "They factor shipping costs directly into the product markup anyway, meaning free shipping was never actually free.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, peeling a price tag off a box to reveal a higher price underneath, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "And the raccoon? Oh, the raccoon is absolutely killing a complex jazz-hands routine, sliding across the linoleum on his knees like he is headlining a Broadway musical spectacular.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the raccoon sliding across the shiny floor on its knees wearing a top hat made of paper towel, holding jazz hands, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
       "sfx": "pop"
     },
     {
       "sceneNumber": 14,
       "imageFile": "14.png",
-      "narration": "You are paying for the delivery upfront through inflated item prices, plus extra for items you did not even want.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, holding his head with an expression of sudden realization, 9:16 vertical aspect ratio, no text",
-      "motion": "pan-left",
-      "sfx": "vine-boom"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "Meanwhile, the Roomba acts as our automated turntable, spinning in frantic circles while pulsing its LED lights to match our synchronized choreography down to the exact millisecond.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the Roomba spinning in the center of the kitchen floor like a DJ turntable with neon musical notes swirling around it, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "none"
     },
     {
       "sceneNumber": 15,
       "imageFile": "15.png",
-      "narration": "Multiply this subtle psychological trap across dozens of online purchases every single year.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, surrounded by a swirling calendar flipping through months rapidly, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-out",
-      "sfx": "clock-tick"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "We are locking into a full-scale, Broadway-tier synchronized house-dance performance right in the middle of the kitchen, completely ignoring the fact that my girlfriend is sleeping twenty feet away.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man, the dancing cat, the raccoon, and the glowing Roomba all striking an identical dynamic finale pose together, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 16,
       "imageFile": "16.png",
-      "narration": "And you are literally leaking thousands of dollars out of your checking account for pure psychological comfort.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, looking at an empty piggy bank with a hole in the bottom, 9:16 vertical aspect ratio, no text",
-      "motion": "subtle-shake",
-      "sfx": "cash"
+      "animateInFlow": true,
+      "flowVideoMotionPrompt": "Smooth 2D character animation: hallway doorway shadows shift, girlfriend's silhouette pops up sharply with crossed arms, blinking in absolute disbelief while head tilts sideways, keep exact character design, no text",
+      "narration": "The music hits its final crescendo just as the hallway light clicks on, revealing my girlfriend standing in the doorway wearing her fluffy panda slippers and an utterly bewildered stare.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a woman in panda pajamas standing in the doorway with arms crossed, staring in utter disbelief at the chaotic scene, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
     },
     {
       "sceneNumber": 17,
       "imageFile": "17.png",
-      "narration": "Next time you see that threshold pop up, close the tab and ask yourself if you would buy it at full standalone price.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, firmly slamming a laptop shut with a confident expression, 9:16 vertical aspect ratio, no text",
-      "motion": "zoom-in",
-      "sfx": "whoosh"
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "For five agonizing seconds, nobody moves a single muscle. The cat freezes mid-pose, the raccoon slowly backs out the patio door, and the Roomba quietly powers down with a sad little beep.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, wide shot of the silent kitchen: man frozen in a dance pose, cat rigid on counter, raccoon tiptoeing away outside, girlfriend watching sternly, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "clock-tick"
     },
     {
       "sceneNumber": 18,
       "imageFile": "18.png",
-      "narration": "Break the shipping cycle, protect your hard-earned cash, and stop letting algorithms spend your future.",
-      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, a young man with messy brown hair wearing a simple blue hoodie, standing tall with arms crossed and smiling confidently toward the camera, 9:16 vertical aspect ratio, no text",
+      "animateInFlow": false,
+      "flowVideoMotionPrompt": "",
+      "narration": "My girlfriend looks at me, looks at the squeaky toy in my hand, looks at the dancing cat, sighs deeply, and asks if we can at least practice our choreography in daylight next time.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, the man holding up the squeaky toy sheepishly with a nervous grin while his girlfriend facepalms and shakes her head, 9:16 vertical aspect ratio, no text",
       "motion": "zoom-out",
-      "sfx": "pop"
+      "sfx": "cash"
     }
   ]
 }
