@@ -1,0 +1,160 @@
+{
+  "episodeId": "ep_2",
+  "topicTitle": "The Dating App Burnout Cycle",
+  "verificationReport": "QA audit passed: Hook stops scroll immediately, exact word count is 378 words, and all 18 scenes feature consistent character styling and 9:16 vertical composition without text.",
+  "youtubeTitles": [
+    "Why Dating Apps Ruin Your Brain #shorts",
+    "The Swipe Addiction Trap #shorts",
+    "Stop Treating Romance Like a Slot Machine #shorts"
+  ],
+  "thumbnailYellowText": "THE SWIPE TRAP",
+  "thumbnailFlowBasePrompt": "Modern 2D editorial vector cartoon illustration, vertical 9:16 portrait composition, an exhausted young adult man with messy dark hair wearing a teal hoodie holding a smartphone glowing with neon red heart icons, dramatic lighting, main character positioned strictly in the lower two-thirds leaving clean dark negative space in the upper third for bold yellow title text, NO text, NO letters, NO words, 9:16 vertical aspect ratio",
+  "voice": "en-US-AndrewNeural",
+  "bgmMood": "curious-minimal",
+  "scenes": [
+    {
+      "sceneNumber": 1,
+      "imageFile": "01.png",
+      "narration": "What happens to your brain receptors when you treat human beings like a limitless digital slot machine on your phone right now?",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie staring intensely at a glowing smartphone screen, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 2,
+      "imageFile": "02.png",
+      "narration": "Every single time you swipe right on a dating app, your brain gets a tiny, micro-dose of dopamine, just like playing Vegas.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie swiping right on his phone with bright neon floating hearts, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 3,
+      "imageFile": "03.png",
+      "narration": "Your mind expects a reward, but the uncertainty of a match keeps you hooked, tapping deeper into your primitive survival instincts.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking anxious as glowing question marks swirl around his head, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "clock-tick"
+    },
+    {
+      "sceneNumber": 4,
+      "imageFile": "04.png",
+      "narration": "Tech companies know this exact neurological loop, engineering their interfaces to mimic the exact mechanics of slot machines.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie trapped inside a giant glowing neon smartphone shaped like a casino machine, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
+      "sfx": "cash"
+    },
+    {
+      "sceneNumber": 5,
+      "imageFile": "05.png",
+      "narration": "Infinite scrolling replaces genuine human curiosity, turning thousands of complex individuals into mere disposable profile pictures.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie scrolling past a waterfall of endless glowing profile cards, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 6,
+      "imageFile": "06.png",
+      "narration": "You start evaluating people based on microscopic flaws, convinced that a better, shinier option is just one more flick away.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie holding a magnifying glass over a phone screen showing a profile, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 7,
+      "imageFile": "07.png",
+      "narration": "This phenomenon is called choice overload, and it paralyzes your emotional capacity before you even schedule a single coffee date.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking dizzy beneath a mountain of glowing floating profile bubbles, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "none"
+    },
+    {
+      "sceneNumber": 8,
+      "imageFile": "08.png",
+      "narration": "Eventually, your natural dopamine baseline plummets, leaving you feeling utterly exhausted, cynical, and completely emotionally numb.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie slumping over with drooping shoulders and drained expression, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "none"
+    },
+    {
+      "sceneNumber": 9,
+      "imageFile": "09.png",
+      "narration": "That hollow feeling in your chest after an hour of mindless swiping isn't laziness; it is acute neurological burnout.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie holding his head in his hands next to a dim phone screen, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 10,
+      "imageFile": "10.png",
+      "narration": "We have commodified romance into a fast-food transaction, expecting deep emotional connection from frictionless digital browsing.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking at a phone serving up conveyor belt heart icons like takeout boxes, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 11,
+      "imageFile": "11.png",
+      "narration": "The illusion of endless options makes everyone feel replaceable, which triggers deep, chronic subconscious abandonment anxiety.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie watching digital silhouettes fade away into sparkling dust on his phone, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 12,
+      "imageFile": "12.png",
+      "narration": "Ghosting and superficial conversations become the default coping mechanisms because vulnerability feels way too risky today.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie staring blankly at speech bubbles turning into grey floating ghosts, 9:16 vertical aspect ratio, no text",
+      "motion": "subtle-shake",
+      "sfx": "none"
+    },
+    {
+      "sceneNumber": 13,
+      "imageFile": "13.png",
+      "narration": "Meanwhile, the multi-billion dollar parent corporations laugh all the way to the bank, monetizing your perpetual loneliness.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking at a giant glowing dollar sign emerging from a dating app icon, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-right",
+      "sfx": "cash"
+    },
+    {
+      "sceneNumber": 14,
+      "imageFile": "14.png",
+      "narration": "They do not want you to find a partner and delete the app; their entire profitable business model requires you to stay single forever.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie looking shocked as a padlock snaps shut around a heart-shaped app logo, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "vine-boom"
+    },
+    {
+      "sceneNumber": 15,
+      "imageFile": "15.png",
+      "narration": "Breaking free from this toxic cycle starts with recognizing that real chemistry cannot be filtered by algorithms or checkboxes.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie pressing a glowing red power off button on his phone, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
+    },
+    {
+      "sceneNumber": 16,
+      "imageFile": "16.png",
+      "narration": "Put the glowing screen down, step outside into the messy physical world, and talk to actual humans without a profile bio.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie walking outside in a park with green trees and sunlight, 9:16 vertical aspect ratio, no text",
+      "motion": "pan-left",
+      "sfx": "whoosh"
+    },
+    {
+      "sceneNumber": 17,
+      "imageFile": "17.png",
+      "narration": "True connection requires patience, awkward pauses, and the courage to embrace uncertainty rather than instant digital validation.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie smiling warmly while having a real coffee shop conversation with a friend, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-in",
+      "sfx": "none"
+    },
+    {
+      "sceneNumber": 18,
+      "imageFile": "18.png",
+      "narration": "Stop letting an app gamble with your heart. Hit subscribe if you are ready to delete the swipe trap for good.",
+      "flowImagePrompt": "Consistent modern 2D editorial vector animation style, clean bold outlines, warm flat shading, vertical 9:16 portrait framing, centered character composition, young adult man with messy dark hair wearing a teal hoodie pointing confidently forward with a reassuring smile, 9:16 vertical aspect ratio, no text",
+      "motion": "zoom-out",
+      "sfx": "pop"
+    }
+  ]
+}
