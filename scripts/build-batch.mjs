@@ -33,6 +33,17 @@ const LEAD_IN_FRAMES = 4; // 0.13s lead-in before narration starts
 const PAUSE_AFTER_FRAMES = 10; // 0.33s natural breathing pause after scene narration
 const OUTRO_TAIL_FRAMES = 16; // 0.53s smooth end hold/fade-out
 
+const TTS_POLITE_DELAY_MS = 800;
+const EDGE_TTS_MAX_ATTEMPTS = 5;
+const EDGE_TTS_BACKOFF_MS = [2000, 4000, 7000, 11000];
+const BACKUP_US_NEURAL_VOICES = [
+  'en-US-BrianNeural',
+  'en-US-ChristopherNeural',
+  'en-US-GuyNeural',
+];
+
+let hasIssuedTtsRequest = false;
+
 /** @type {Set<string>} */
 const VALID_MOTIONS = new Set([
   'zoom-in',
@@ -201,7 +212,7 @@ function ensureFallbackAudioAssets() {
 
 /**
  * Detect working edge-tts command (`edge-tts` CLI or `python3 -m edge_tts`).
- * @returns {TtsRunner}
+ * @returns {TtsRunner | null}
  */
 function resolveEdgeTtsRunner() {
   /** @type {TtsRunner[]} */
@@ -222,15 +233,58 @@ function resolveEdgeTtsRunner() {
     }
   }
 
-  throw new Error(
-    'Python edge-tts is not installed or not on PATH. Install with: pip install edge-tts'
-  );
+  return null;
 }
 
 /**
- * Generate per-scene narration MP3 and SRT subtitles via edge-tts with retry resilience.
+ * Detect working gtts-cli command (`gtts-cli` or `python3 -m gtts.cli`).
+ * @returns {TtsRunner | null}
+ */
+function resolveGttsRunner() {
+  /** @type {TtsRunner[]} */
+  const candidates = [
+    {cmd: 'gtts-cli', prefixArgs: []},
+    {cmd: 'python3', prefixArgs: ['-m', 'gtts.cli']},
+    {cmd: 'python', prefixArgs: ['-m', 'gtts.cli']},
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      execFileSync(candidate.cmd, [...candidate.prefixArgs, '--help'], {
+        stdio: 'pipe',
+      });
+      return candidate;
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Sanitize narration text for CLI TTS invocation (collapse whitespace, strip
+ * control chars, and avoid leading hyphens being parsed as CLI flags).
+ * @param {string} rawText
+ * @returns {string}
+ */
+function sanitizeTtsText(rawText) {
+  return rawText
+    .replace(/[\u0000-\u001F\u007F]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^-+\s*/, '');
+}
+
+/**
+ * Generate per-scene narration MP3 and SRT subtitles via edge-tts with:
+ * - Polite 800ms pacing between consecutive scene TTS requests
+ * - 5 retries with exponential backoff (2000ms, 4000ms, 7000ms, 11000ms)
+ * - US Neural voice rotation across retries
+ * - Automatic gtts-cli fallback so transient Microsoft 1006 blocks never crash CI
  * @param {{
- *   runner: TtsRunner;
+ *   runner: TtsRunner | null;
+ *   gttsRunner: TtsRunner | null;
  *   voice: string;
  *   rate: string;
  *   pitch: string;
@@ -241,6 +295,7 @@ function resolveEdgeTtsRunner() {
  */
 async function synthesizeSceneSpeech({
   runner,
+  gttsRunner,
   voice,
   rate,
   pitch,
@@ -248,49 +303,139 @@ async function synthesizeSceneSpeech({
   mp3Path,
   srtPath,
 }) {
-  const cleanText = text.replace(/\s+/g, ' ').trim();
-  const args = [
-    ...runner.prefixArgs,
-    `--voice=${voice}`,
-    `--text=${cleanText}`,
-    `--write-media=${mp3Path}`,
-    `--write-subtitles=${srtPath}`,
+  // Polite 800ms delay between consecutive scene TTS requests to prevent IP rate-limiting
+  if (hasIssuedTtsRequest) {
+    await sleep(TTS_POLITE_DELAY_MS);
+  }
+  hasIssuedTtsRequest = true;
+
+  const cleanText = sanitizeTtsText(text);
+  if (!cleanText) {
+    throw new Error('Cannot synthesize empty TTS text.');
+  }
+
+  const requestedVoice = (voice || DEFAULT_VOICE).trim();
+  const voiceRotation = [
+    requestedVoice,
+    ...BACKUP_US_NEURAL_VOICES.filter((v) => v !== requestedVoice),
   ];
-  if (rate) {
-    args.push(`--rate=${rate}`);
-  }
-  if (pitch) {
-    args.push(`--pitch=${pitch}`);
-  }
 
   /** @type {any} */
-  let lastError = null;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      execFileSync(runner.cmd, args, {
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-      if (fileExistsNonEmpty(mp3Path)) {
-        return;
+  let lastEdgeError = null;
+
+  if (runner) {
+    for (let attempt = 1; attempt <= EDGE_TTS_MAX_ATTEMPTS; attempt++) {
+      const attemptVoice =
+        voiceRotation[(attempt - 1) % voiceRotation.length] || requestedVoice;
+
+      // Remove any partial 0-byte artifacts left by a dropped 1006 WebSocket
+      fs.rmSync(mp3Path, {force: true});
+      fs.rmSync(srtPath, {force: true});
+
+      const args = [
+        ...runner.prefixArgs,
+        `--voice=${attemptVoice}`,
+        `--text=${cleanText}`,
+        `--write-media=${mp3Path}`,
+        `--write-subtitles=${srtPath}`,
+      ];
+      // Apply custom rate/pitch on primary voice; keep clean defaults on backup voices if rate/pitch caused issues
+      if (rate) {
+        args.push(`--rate=${rate}`);
       }
-      throw new Error('edge-tts exited cleanly but produced an empty MP3 file.');
-    } catch (err) {
-      lastError = err;
-      if (attempt < 3) {
-        const delayMs = attempt * 1500;
-        console.warn(
-          `[tts] Attempt ${attempt}/3 failed, retrying in ${delayMs}ms...`
+      if (pitch) {
+        args.push(`--pitch=${pitch}`);
+      }
+
+      try {
+        execFileSync(runner.cmd, args, {
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+        if (fileExistsNonEmpty(mp3Path)) {
+          if (attempt > 1) {
+            console.log(
+              `    [tts] Recovered on edge-tts attempt ${attempt}/${EDGE_TTS_MAX_ATTEMPTS} using voice "${attemptVoice}".`
+            );
+          }
+          return;
+        }
+        throw new Error(
+          'edge-tts exited cleanly but produced an empty MP3 file.'
         );
-        await sleep(delayMs);
+      } catch (err) {
+        lastEdgeError = err;
+        const errDetail =
+          /** @type {any} */ (err)?.stderr?.toString()?.trim() ||
+          /** @type {any} */ (err)?.message ||
+          String(err);
+
+        if (attempt < EDGE_TTS_MAX_ATTEMPTS) {
+          const delayMs =
+            EDGE_TTS_BACKOFF_MS[
+              Math.min(attempt - 1, EDGE_TTS_BACKOFF_MS.length - 1)
+            ];
+          const nextVoice =
+            voiceRotation[attempt % voiceRotation.length] || requestedVoice;
+          console.warn(
+            `    [tts] edge-tts attempt ${attempt}/${EDGE_TTS_MAX_ATTEMPTS} (${attemptVoice}) failed (${errDetail.slice(
+              0,
+              140
+            )}). Retrying in ${delayMs}ms with "${nextVoice}"...`
+          );
+          await sleep(delayMs);
+        } else {
+          console.warn(
+            `    [tts] All ${EDGE_TTS_MAX_ATTEMPTS} edge-tts attempts exhausted (${errDetail.slice(
+              0,
+              160
+            )}). Falling back to gtts-cli...`
+          );
+        }
       }
     }
+  } else {
+    console.warn(
+      '    [tts] edge-tts binary unavailable; using gtts-cli fallback directly...'
+    );
   }
 
-  throw new Error(
-    `Failed to generate TTS audio after 3 attempts: ${
-      lastError?.stderr?.toString() || lastError?.message || String(lastError)
-    }`
+  // Automatic fallback: Python gtts-cli (`gtts-cli "<sanitized text>" --lang en --tld com --output <outPath>`)
+  const activeGtts = gttsRunner ?? resolveGttsRunner();
+  if (!activeGtts) {
+    throw new Error(
+      `All edge-tts attempts failed and gtts-cli is not installed (install with: pip install --upgrade edge-tts gTTS). Last edge-tts error: ${
+        lastEdgeError?.stderr?.toString() ||
+        lastEdgeError?.message ||
+        String(lastEdgeError)
+      }`
+    );
+  }
+
+  fs.rmSync(mp3Path, {force: true});
+  fs.rmSync(srtPath, {force: true});
+
+  execFileSync(
+    activeGtts.cmd,
+    [
+      ...activeGtts.prefixArgs,
+      cleanText,
+      '--lang',
+      'en',
+      '--tld',
+      'com',
+      '--output',
+      mp3Path,
+    ],
+    {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }
   );
+
+  if (!fileExistsNonEmpty(mp3Path)) {
+    throw new Error('gtts-cli fallback exited without producing a valid MP3.');
+  }
+
+  console.log('    [tts] Generated scene narration via gtts-cli fallback.');
 }
 
 /**
@@ -827,7 +972,8 @@ function copyDirectoryFiles(srcDir, destDir) {
 /**
  * @param {{
  *   episode: EpisodeFolder;
- *   ttsRunner: TtsRunner;
+ *   ttsRunner: TtsRunner | null;
+ *   gttsRunner: TtsRunner | null;
  *   availableBgmFiles: Set<string>;
  *   availableSfxFiles: Set<string>;
  * }} opts
@@ -835,6 +981,7 @@ function copyDirectoryFiles(srcDir, destDir) {
 async function prepareEpisode({
   episode,
   ttsRunner,
+  gttsRunner,
   availableBgmFiles,
   availableSfxFiles,
 }) {
@@ -929,6 +1076,7 @@ async function prepareEpisode({
 
       await synthesizeSceneSpeech({
         runner: ttsRunner,
+        gttsRunner,
         voice:
           typeof scene.voice === 'string' && scene.voice.trim()
             ? scene.voice.trim()
@@ -1094,6 +1242,12 @@ async function main() {
   );
 
   const ttsRunner = resolveEdgeTtsRunner();
+  const gttsRunner = resolveGttsRunner();
+  if (!ttsRunner && !gttsRunner) {
+    throw new Error(
+      'Neither edge-tts nor gtts-cli is installed. Install with: pip install --upgrade edge-tts gTTS'
+    );
+  }
 
   // 3. Prepare clean Remotion public/ folder for staticFile()
   fs.rmSync(BUILD_DIR, {recursive: true, force: true});
@@ -1116,6 +1270,7 @@ async function main() {
     const props = await prepareEpisode({
       episode,
       ttsRunner,
+      gttsRunner,
       availableBgmFiles,
       availableSfxFiles,
     });

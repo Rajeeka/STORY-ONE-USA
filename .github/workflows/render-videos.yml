@@ -61,8 +61,8 @@ jobs:
           sudo apt-get install -y fonts-inter || true
           sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
 
-      - name: Install Python edge-tts
-        run: pip install --upgrade pip edge-tts
+      - name: Install Python edge-tts and gTTS
+        run: pip install --upgrade pip edge-tts gTTS
 
       - name: Install Node packages
         run: npm install
