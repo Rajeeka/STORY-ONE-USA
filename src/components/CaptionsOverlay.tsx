@@ -201,8 +201,8 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({scenes}) => {
           flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'baseline',
-          columnGap: 18,
-          rowGap: 10,
+          columnGap: 24,
+          rowGap: 12,
           maxWidth: '100%',
           transform: `translate3d(0, ${chunkTranslateY.toFixed(
             2
