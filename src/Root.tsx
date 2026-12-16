@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {EpisodeComposition} from './EpisodeComposition';
 import {DEFAULT_EPISODE_PROPS, type EpisodeInputProps} from './types';
+import {normalizeEpisodeInputProps} from './utils/sceneAssets';
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -14,12 +15,15 @@ export const RemotionRoot: React.FC = () => {
       fps={30}
       durationInFrames={DEFAULT_EPISODE_PROPS.totalDurationFrames}
       calculateMetadata={({props}) => {
-        const typed = props as unknown as EpisodeInputProps;
+        const typed = normalizeEpisodeInputProps(
+          props as unknown as EpisodeInputProps
+        );
         return {
           fps: typed.fps || 30,
           width: typed.width || 1080,
           height: typed.height || 1920,
           durationInFrames: Math.max(30, typed.totalDurationFrames || 90),
+          props: typed as unknown as Record<string, unknown>,
         };
       }}
     />

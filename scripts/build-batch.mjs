@@ -31,9 +31,9 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const DEFAULT_VOICE = 'en-US-AndrewNeural';
 const DEFAULT_BGM_VOLUME = 0.12;
-const DEFAULT_TRANSITION_FRAMES = 12; // 0.40s smooth crossfade at 30fps
+const DEFAULT_TRANSITION_FRAMES = 6; // 0.20s fast 6-frame whip-pan cut at 30fps
 const LEAD_IN_FRAMES = 4; // 0.13s lead-in before narration starts
-const PAUSE_AFTER_FRAMES = 10; // 0.33s natural breathing pause after scene narration
+const PAUSE_AFTER_FRAMES = 8; // 0.27s tight viral Shorts pause after scene narration
 const OUTRO_TAIL_FRAMES = 16; // 0.53s smooth end hold/fade-out
 
 const TTS_POLITE_DELAY_MS = 800;
@@ -905,8 +905,16 @@ function discoverReadyEpisodes() {
     const epDir = path.join(EPISODES_DIR, folderName);
     const jsonPath = path.join(epDir, 'episode.json');
     const hasJson = fs.existsSync(jsonPath);
-    const hasFirstPng = fs.existsSync(path.join(epDir, '01.png'));
-    const hasFirstMp4 = fs.existsSync(path.join(epDir, '01.mp4'));
+    const epFilesLower = new Set(
+      fs
+        .readdirSync(epDir, {withFileTypes: true})
+        .filter((d) => d.isFile())
+        .map((d) => d.name.toLowerCase())
+    );
+    const hasFirstPng =
+      epFilesLower.has('01.png') || epFilesLower.has('1.png');
+    const hasFirstMp4 =
+      epFilesLower.has('01.mp4') || epFilesLower.has('1.mp4');
 
     let isStickmanStyle = false;
     if (hasJson) {
@@ -979,7 +987,37 @@ function resolveSceneHybridAssets(
   sceneIndex,
   visualStyle = ''
 ) {
+  const sceneNum =
+    typeof scene.sceneNumber === 'number' && scene.sceneNumber > 0
+      ? Math.round(scene.sceneNumber)
+      : sceneIndex + 1;
   const padded = String(sceneIndex + 1).padStart(2, '0');
+  const paddedSceneNum = String(sceneNum).padStart(2, '0');
+
+  /** @type {Map<string, string>} */
+  const epFileMap = new Map();
+  for (const entry of fs.readdirSync(epDir, {withFileTypes: true})) {
+    if (entry.isFile()) {
+      epFileMap.set(entry.name.toLowerCase(), entry.name);
+    }
+  }
+
+  /**
+   * @param {string} candidate
+   * @returns {string | null}
+   */
+  const resolveExistingEpFile = (candidate) => {
+    const directPath = path.join(epDir, candidate);
+    if (fileExistsNonEmpty(directPath)) {
+      return path.basename(directPath);
+    }
+    const baseLower = path.basename(candidate).toLowerCase();
+    const matchedName = epFileMap.get(baseLower);
+    if (matchedName && fileExistsNonEmpty(path.join(epDir, matchedName))) {
+      return matchedName;
+    }
+    return null;
+  };
 
   /** @type {string[]} */
   const videoCandidates = [];
@@ -989,7 +1027,12 @@ function resolveSceneHybridAssets(
   if (typeof scene.video === 'string' && scene.video.trim()) {
     videoCandidates.push(scene.video.trim());
   }
-  videoCandidates.push(`${padded}.mp4`, `${sceneIndex + 1}.mp4`);
+  videoCandidates.push(
+    `${padded}.mp4`,
+    `${paddedSceneNum}.mp4`,
+    `${sceneIndex + 1}.mp4`,
+    `${sceneNum}.mp4`
+  );
 
   /** @type {string | undefined} */
   let videoFile;
@@ -997,14 +1040,14 @@ function resolveSceneHybridAssets(
   let videoDurationFrames;
 
   for (const candidate of videoCandidates) {
-    const fullPath = path.join(epDir, candidate);
-    if (fileExistsNonEmpty(fullPath)) {
-      const fileName = path.basename(candidate);
-      const destPath = path.join(stageEpDir, fileName);
+    const matchedFileName = resolveExistingEpFile(candidate);
+    if (matchedFileName) {
+      const fullPath = path.join(epDir, matchedFileName);
+      const destPath = path.join(stageEpDir, matchedFileName);
       if (!fs.existsSync(destPath)) {
         fs.copyFileSync(fullPath, destPath);
       }
-      videoFile = `episodes/${episodeId}/${fileName}`;
+      videoFile = `episodes/${episodeId}/${matchedFileName}`;
       try {
         const videoSec = probeMediaDurationSeconds(fullPath);
         videoDurationFrames = Math.max(1, Math.floor(videoSec * FPS));
@@ -1023,19 +1066,24 @@ function resolveSceneHybridAssets(
   if (typeof scene.image === 'string' && scene.image.trim()) {
     imageCandidates.push(scene.image.trim());
   }
-  imageCandidates.push(`${padded}.png`, `${sceneIndex + 1}.png`);
+  imageCandidates.push(
+    `${padded}.png`,
+    `${paddedSceneNum}.png`,
+    `${sceneIndex + 1}.png`,
+    `${sceneNum}.png`
+  );
 
   /** @type {string | undefined} */
   let imageFile;
   for (const candidate of imageCandidates) {
-    const fullPath = path.join(epDir, candidate);
-    if (fileExistsNonEmpty(fullPath)) {
-      const fileName = path.basename(candidate);
-      const destPath = path.join(stageEpDir, fileName);
+    const matchedFileName = resolveExistingEpFile(candidate);
+    if (matchedFileName) {
+      const fullPath = path.join(epDir, matchedFileName);
+      const destPath = path.join(stageEpDir, matchedFileName);
       if (!fs.existsSync(destPath)) {
         fs.copyFileSync(fullPath, destPath);
       }
-      imageFile = `episodes/${episodeId}/${fileName}`;
+      imageFile = `episodes/${episodeId}/${matchedFileName}`;
       break;
     }
   }
@@ -1236,6 +1284,8 @@ async function prepareEpisode({
 
   const preparedScenes = [];
   let timelineCursorFrame = 0;
+  /** @type {AnimPresetType | null} */
+  let previousAnimPreset = null;
 
   for (let i = 0; i < config.scenes.length; i++) {
     /** @type {Record<string, any>} */
@@ -1361,28 +1411,54 @@ async function prepareEpisode({
       ? /** @type {MotionType} */ (rawMotion)
       : FALLBACK_MOTION_CYCLE[i % FALLBACK_MOTION_CYCLE.length];
 
-    /** @type {AnimPresetType | undefined} */
+    /** @type {AnimPresetType} */
     let animPreset;
     if (VALID_ANIM_PRESETS.has(rawAnimPreset)) {
       animPreset = /** @type {AnimPresetType} */ (rawAnimPreset);
     } else if (VALID_ANIM_PRESETS.has(rawMotion)) {
       animPreset = /** @type {AnimPresetType} */ (rawMotion);
-    } else if (!rawMotion) {
-      // When neither animPreset nor legacy motion is specified, apply Shot-Director presets
+    } else {
+      // Map legacy motion + SFX onto fast viral Shot-Director presets (eliminating slow slideshow zooms)
       const explicitSfxKey =
-        typeof scene.sfx === 'string' ? scene.sfx.trim().toLowerCase() : '';
+        typeof scene.sfx === 'string'
+          ? scene.sfx
+              .replace(/^sfx\//i, '')
+              .replace(/\.mp3$/i, '')
+              .trim()
+              .toLowerCase()
+          : '';
       if (i === 0 || explicitSfxKey.includes('vine-boom')) {
         animPreset = 'impact-slam';
-      } else if (explicitSfxKey.includes('whoosh')) {
+      } else if (
+        rawMotion === 'pan-left' ||
+        rawMotion === 'pan-right' ||
+        rawMotion === 'pan-up' ||
+        explicitSfxKey.includes('whoosh')
+      ) {
         animPreset = 'whip-pan';
-      } else if (explicitSfxKey.includes('clock-tick')) {
+      } else if (
+        explicitSfxKey.includes('clock-tick') ||
+        rawMotion === 'subtle-shake'
+      ) {
         animPreset = 'panic-shake';
-      } else if (explicitSfxKey.includes('cash')) {
+      } else if (
+        explicitSfxKey.includes('cash') ||
+        rawMotion === 'zoom-in'
+      ) {
         animPreset = 'dramatic-zoom';
       } else {
         animPreset = 'bouncy-talk';
       }
+
+      if (
+        previousAnimPreset &&
+        animPreset === previousAnimPreset &&
+        (animPreset === 'dramatic-zoom' || animPreset === 'impact-slam')
+      ) {
+        animPreset = i % 2 === 0 ? 'whip-pan' : 'bouncy-talk';
+      }
     }
+    previousAnimPreset = animPreset;
 
     const rawVectorEffect =
       typeof scene.vectorEffect === 'string'
@@ -1496,11 +1572,7 @@ async function prepareEpisode({
       sfxPath,
       sfxVolume,
       motion,
-      ...(animPreset
-        ? {animPreset}
-        : renderMode === 'procedural-stickman'
-        ? {animPreset: /** @type {AnimPresetType} */ ('bouncy-talk')}
-        : {}),
+      animPreset,
       vectorEffect,
       startFrame,
       visualDurationFrames,

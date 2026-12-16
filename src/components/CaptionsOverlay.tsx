@@ -192,7 +192,7 @@ export const CaptionsOverlay: React.FC<CaptionsOverlayProps> = ({scenes}) => {
         justifyContent: 'center',
         alignItems: 'center',
         pointerEvents: 'none',
-        zIndex: 35,
+        zIndex: 120,
       }}
     >
       <div

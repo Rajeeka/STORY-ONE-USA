@@ -12,26 +12,31 @@ import {
   useVideoConfig,
 } from 'remotion';
 import type {AnimPresetType, MotionType, PreparedScene} from '../types';
+import {
+  resolveSceneFlowAsset,
+  resolveShotDirectorPreset,
+} from '../utils/sceneAssets';
 import {StickmanRig} from './StickmanRig';
 import {VectorEffectsOverlay} from './VectorEffectsOverlay';
+import {WHIP_TRANSITION_FRAMES} from './WhipPanTransitionOverlay';
 
 interface SceneVisualProps {
   scene: PreparedScene;
+  episodeId?: string;
+  incomingWhipDirection?: 1 | -1;
+  outgoingWhipDirection?: 1 | -1;
   outgoingFadeFrames?: number;
-  previousMotion?: MotionType;
   episodeVisualStyle?: string;
   episodeNarratorGender?: string;
   episodeCharacterAnchor?: string;
   episodeSecondaryCharacterAnchor?: string;
 }
 
-// Shot-Director custom cubic-bezier rig inertia curves
-const DOLLY_PUSH_BEZIER = Easing.bezier(0.22, 0.06, 0.22, 1.0);
-const DOLLY_PULL_BEZIER = Easing.bezier(0.18, 0.72, 0.28, 1.0);
-const LATERAL_TRUCK_BEZIER = Easing.bezier(0.32, 0.0, 0.18, 1.0);
-const SHOULDER_CREEP_BEZIER = Easing.bezier(0.25, 0.1, 0.25, 1.0);
-const OPTICAL_DISSOLVE_BEZIER = Easing.bezier(0.37, 0.0, 0.23, 1.0);
-const SLAM_SNAP_BEZIER = Easing.bezier(0.16, 1.0, 0.3, 1.0);
+// Shot-Director custom cubic-bezier kinetic curves
+const LATERAL_TRUCK_BEZIER = Easing.bezier(0.28, 0.0, 0.18, 1.0);
+const ACCEL_PUSH_BEZIER = Easing.bezier(0.42, 0.0, 0.78, 1.0);
+const QUICK_PUSH_BEZIER = Easing.bezier(0.2, 0.58, 0.32, 1.0);
+const WHIP_CUT_SNAP_BEZIER = Easing.bezier(0.14, 0.9, 0.24, 1.0);
 
 // 9:16 Vertical Portrait Canvas (YouTube Shorts / Reels)
 const FRAME_WIDTH = 1080;
@@ -39,36 +44,23 @@ const FRAME_HEIGHT = 1920;
 
 const IMPACT_SFX_SET = new Set(['vine-boom', 'cash', 'whoosh', 'pop']);
 
-const VALID_ANIM_PRESETS = new Set<AnimPresetType>([
-  'bouncy-talk',
-  'impact-slam',
-  'panic-shake',
-  'whip-pan',
-  'dramatic-zoom',
-]);
-
 export function resolveAnimPreset(
   animPreset?: AnimPresetType | string | null,
-  motion?: MotionType | string | null
-): AnimPresetType | null {
-  if (typeof animPreset === 'string') {
-    const cleaned = animPreset.trim().toLowerCase() as AnimPresetType;
-    if (VALID_ANIM_PRESETS.has(cleaned)) {
-      return cleaned;
-    }
-  }
-  if (typeof motion === 'string') {
-    const cleanedMotion = motion.trim().toLowerCase() as AnimPresetType;
-    if (VALID_ANIM_PRESETS.has(cleanedMotion)) {
-      return cleanedMotion;
-    }
-  }
-  return null;
+  motion?: MotionType | string | null,
+  sfx?: string | null,
+  sceneIndex = 0
+): AnimPresetType {
+  return resolveShotDirectorPreset({
+    animPreset,
+    motion,
+    sfx,
+    sceneIndex,
+  });
 }
 
 /**
- * Guarantees zero black bars or edge bleed on 1080x1920 vertical frames across
- * off-center portrait focal anchors, translations, Z-roll, and 3D perspective tilt.
+ * Computes the geometric scale required to keep a 1080x1920 layer free of
+ * black borders across translations and Z-rotation.
  */
 function computeSafeMinScale({
   tx,
@@ -76,16 +68,12 @@ function computeSafeMinScale({
   originXPct,
   originYPct,
   rotZDeg,
-  rotXDeg,
-  rotYDeg,
 }: {
   tx: number;
   ty: number;
   originXPct: number;
   originYPct: number;
   rotZDeg: number;
-  rotXDeg: number;
-  rotYDeg: number;
 }): number {
   const ox = Math.min(0.7, Math.max(0.3, originXPct / 100));
   const oy = Math.min(0.7, Math.max(0.3, originYPct / 100));
@@ -97,40 +85,18 @@ function computeSafeMinScale({
 
   const translationBase = Math.max(reqLeft, reqRight, reqTop, reqBottom);
   const rotZRad = (Math.abs(rotZDeg) * Math.PI) / 180;
-  const rotationMargin = rotZRad * 1.32;
-  const perspectiveMargin =
-    Math.abs(rotYDeg) * 0.0065 + Math.abs(rotXDeg) * 0.0065 + 0.012;
+  // On 1080x1920 (H/W = 1.778), rotating by rotZRad requires ~1.78 * sin(|rotZ|) margin
+  const rotationMargin = Math.sin(rotZRad) * (FRAME_HEIGHT / FRAME_WIDTH) + 0.004;
 
-  return translationBase + rotationMargin + perspectiveMargin;
-}
-
-/**
- * Computes a sealed Shot-Director travel progress [0 -> 1]:
- * brief weighted rig pickup -> move-specific cubic-bezier travel -> cushioned pre-cut settle.
- */
-function computeSealedMoveProgress(
-  localFrame: number,
-  totalFrames: number,
-  easingFn: (t: number) => number
-): number {
-  const maxFrame = Math.max(totalFrames - 1, 1);
-  const pickupFrames = totalFrames > 40 ? 2 : 0;
-  const settleHoldFrames =
-    totalFrames > 54 ? Math.min(12, Math.floor(totalFrames * 0.09)) : 0;
-  const moveEndFrame = Math.max(pickupFrames + 1, maxFrame - settleHoldFrames);
-
-  return interpolate(localFrame, [pickupFrames, moveEndFrame], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-    easing: easingFn,
-  });
+  return translationBase + rotationMargin;
 }
 
 export const SceneVisual: React.FC<SceneVisualProps> = ({
   scene,
+  episodeId,
+  incomingWhipDirection = 1,
+  outgoingWhipDirection = 1,
   outgoingFadeFrames = 0,
-  previousMotion,
-  episodeVisualStyle,
   episodeNarratorGender,
   episodeCharacterAnchor,
   episodeSecondaryCharacterAnchor,
@@ -140,19 +106,304 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
   const totalFrames = Math.max(scene.visualDurationFrames, 2);
   const maxFrame = totalFrames - 1;
 
-  const activePreset = resolveAnimPreset(scene.animPreset, scene.motion);
+  // 1. Strict Asset Priority: User Flow .mp4 > User Flow .png > Procedural Stickman Fallback
+  const resolvedAsset = resolveSceneFlowAsset(scene, episodeId);
 
-  // 1. Dip-free filmic S-curve cross-dissolve (outgoing stays at opacity 1 beneath)
+  // 2. Fast Viral Shot-Director Camera Preset (replaces all slow slideshow zooms)
+  const activePreset = resolveAnimPreset(
+    scene.animPreset,
+    scene.motion,
+    scene.sfx ?? scene.sfxPath,
+    scene.index
+  );
+
+  const lateralBias = scene.index % 2 === 0 ? 1 : -1;
+  const phase = scene.index * 1.93;
+
+  // 3. Snappy 6-Frame Whip-Pan Cut Handover (entry & exit directional whip + 1D horizontal blur)
+  const incomingWhipFrames =
+    scene.index > 0 && scene.fadeInFrames > 0
+      ? Math.min(WHIP_TRANSITION_FRAMES, scene.fadeInFrames)
+      : 0;
+
+  // Snap opacity to 1 within first 3 frames of the 6-frame whip cut (no slow slideshow crossfade)
   const opacity =
-    scene.fadeInFrames > 0
-      ? interpolate(localFrame, [0, scene.fadeInFrames], [0, 1], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-          easing: OPTICAL_DISSOLVE_BEZIER,
-        })
+    incomingWhipFrames > 0
+      ? interpolate(
+          localFrame,
+          [0, Math.max(1, Math.min(3, incomingWhipFrames - 1))],
+          [0, 1],
+          {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+            easing: WHIP_CUT_SNAP_BEZIER,
+          }
+        )
       : 1;
 
-  // 2. SFX Impact Punch on the first 12 frames (disabled when impact-slam already drives slam+shake)
+  const incomingWhipOffsetX =
+    incomingWhipFrames > 0 && localFrame < incomingWhipFrames
+      ? interpolate(
+          localFrame,
+          [0, incomingWhipFrames],
+          [-incomingWhipDirection * 96, 0],
+          {
+            extrapolateLeft: 'clamp',
+            extrapolateRight: 'clamp',
+            easing: WHIP_CUT_SNAP_BEZIER,
+          }
+        )
+      : 0;
+
+  const incomingWhipBlurX =
+    incomingWhipFrames > 0 && localFrame < incomingWhipFrames
+      ? interpolate(localFrame, [0, incomingWhipFrames], [14, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: WHIP_CUT_SNAP_BEZIER,
+        })
+      : 0;
+
+  const outgoingWhipCount = Math.min(WHIP_TRANSITION_FRAMES, outgoingFadeFrames);
+  const outgoingStart = Math.max(0, totalFrames - outgoingWhipCount);
+  const isOutgoingWhip = outgoingWhipCount > 0 && localFrame >= outgoingStart;
+
+  const outgoingWhipOffsetX = isOutgoingWhip
+    ? interpolate(
+        localFrame,
+        [outgoingStart, maxFrame],
+        [0, outgoingWhipDirection * 96],
+        {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: Easing.in(Easing.cubic),
+        }
+      )
+    : 0;
+
+  const outgoingWhipBlurX = isOutgoingWhip
+    ? interpolate(localFrame, [outgoingStart, maxFrame], [0, 14], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : 0;
+
+  const whipMotionBlurX = Math.max(incomingWhipBlurX, outgoingWhipBlurX);
+  const whipStretchX =
+    whipMotionBlurX > 0.5 ? 1 + (whipMotionBlurX / 14) * 0.045 : 1;
+
+  // 4. Viral 2.5D Kinetic Camera Choreography ("Whip-Pan & Punch-Zoom")
+  let targetScale = 1.06;
+  let translateX = 0;
+  let translateY = 0;
+  let rotateZDeg = 0;
+  let originXPct = 50;
+  let originYPct = 42;
+  let vignetteEdgeAlpha = 0.38;
+
+  switch (activePreset) {
+    case 'impact-slam': {
+      // Fast 1.18x -> 1.02x spring punch-in with micro camera shake on frame 0–10
+      originXPct = 50;
+      originYPct = 40;
+
+      const slamSpring = spring({
+        frame: localFrame,
+        fps,
+        config: {
+          damping: 12.5,
+          stiffness: 360,
+          mass: 0.44,
+        },
+      });
+
+      const aliveCreep =
+        localFrame > 10
+          ? interpolate(localFrame, [10, Math.max(11, maxFrame)], [0, 0.016], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            })
+          : 0;
+
+      targetScale = interpolate(slamSpring, [0, 1], [1.18, 1.02]) + aliveCreep;
+
+      const shakeDecay =
+        localFrame <= 10
+          ? interpolate(localFrame, [0, 10], [1, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            })
+          : 0;
+
+      const microIdleX = Math.sin(localFrame * 0.14 + phase) * 1.4;
+      const microIdleY = Math.cos(localFrame * 0.16 + phase) * 1.6;
+
+      translateX =
+        Math.sin(localFrame * 3.1 + phase) * 14 * shakeDecay * lateralBias +
+        microIdleX * (1 - shakeDecay);
+      translateY =
+        Math.cos(localFrame * 3.9 + phase) * 10 * shakeDecay +
+        microIdleY * (1 - shakeDecay);
+      rotateZDeg =
+        Math.sin(localFrame * 2.55 + phase) * 0.9 * shakeDecay * lateralBias;
+      vignetteEdgeAlpha = 0.44;
+      break;
+    }
+
+    case 'bouncy-talk': {
+      // Lively rhythmic micro-bounce + gentle handheld sway (translateX/translateY + subtle 1.04x–1.09x scale pulse)
+      originXPct = 50;
+      originYPct = 44;
+
+      const entrancePop = spring({
+        frame: localFrame,
+        fps,
+        config: {
+          damping: 10.5,
+          stiffness: 300,
+          mass: 0.46,
+        },
+      });
+
+      const pulseWave = 0.5 + 0.5 * Math.sin(localFrame * 0.28 + phase);
+      const rhythmicScale = interpolate(pulseWave, [0, 1], [1.04, 1.09]);
+      targetScale = interpolate(entrancePop, [0, 1], [1.09, rhythmicScale]);
+
+      translateY =
+        Math.sin(localFrame * 0.36 + phase) * 8.5 +
+        Math.cos(localFrame * 0.18 + phase * 0.7) * 3.5;
+      translateX =
+        Math.sin(localFrame * 0.17 + phase * 1.15) * 9.0 +
+        Math.cos(localFrame * 0.29 + phase) * 3.0;
+      rotateZDeg = Math.sin(localFrame * 0.2 + phase) * 0.75;
+      break;
+    }
+
+    case 'panic-shake': {
+      // Rapid high-frequency handheld jitter + quick zoom-in (1.03x -> 1.14x)
+      originXPct = 50 + lateralBias * 1.2;
+      originYPct = 40;
+
+      const urgentSnap = spring({
+        frame: localFrame,
+        fps,
+        config: {
+          damping: 14,
+          stiffness: 250,
+          mass: 0.48,
+        },
+      });
+
+      const quickPush = interpolate(
+        localFrame,
+        [0, Math.max(1, maxFrame)],
+        [0, 1],
+        {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: QUICK_PUSH_BEZIER,
+        }
+      );
+
+      const zoomProgress = Math.min(1, urgentSnap * 0.44 + quickPush * 0.56);
+      targetScale = interpolate(zoomProgress, [0, 1], [1.03, 1.14]);
+
+      const jitterGain = interpolate(zoomProgress, [0, 1], [0.55, 1.0]);
+      translateX =
+        (Math.sin(localFrame * 2.4 + phase) * 8.5 +
+          Math.cos(localFrame * 3.9 + phase * 1.6) * 5.0) *
+        jitterGain;
+      translateY =
+        (Math.cos(localFrame * 2.8 + phase * 0.85) * 7.5 +
+          Math.sin(localFrame * 4.25 + phase * 1.3) * 4.5) *
+        jitterGain;
+      rotateZDeg =
+        (Math.sin(localFrame * 2.15 + phase) * 0.9 +
+          Math.cos(localFrame * 3.55 + phase) * 0.45) *
+        jitterGain;
+      vignetteEdgeAlpha = 0.46;
+      break;
+    }
+
+    case 'whip-pan': {
+      // Fast horizontal camera sweep across the frame (translateX from -5% to +5% at 1.12x scale)
+      originXPct = 50;
+      originYPct = 42;
+
+      const whipSpring = spring({
+        frame: localFrame,
+        fps,
+        config: {
+          damping: 13,
+          stiffness: 245,
+          mass: 0.52,
+        },
+      });
+
+      const sweepFollow = interpolate(
+        localFrame,
+        [0, Math.max(1, maxFrame)],
+        [0, 1],
+        {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: LATERAL_TRUCK_BEZIER,
+        }
+      );
+
+      const sweepProgress = Math.min(
+        1,
+        whipSpring * 0.72 + sweepFollow * 0.28
+      );
+      const sweepDir =
+        String(scene.motion || '').trim().toLowerCase() === 'pan-left'
+          ? -1
+          : 1;
+      const fivePctPx = FRAME_WIDTH * 0.05; // 54px = 5% of 1080px width
+
+      targetScale = 1.12;
+      translateX =
+        interpolate(sweepProgress, [0, 1], [-fivePctPx, fivePctPx]) * sweepDir;
+      translateY = Math.sin(localFrame * 0.24 + phase) * 3.5;
+      rotateZDeg = (1 - whipSpring) * -sweepDir * 1.1;
+      break;
+    }
+
+    case 'dramatic-zoom': {
+      // Smooth accelerating push-in (1.0x -> 1.16x) with slight 1.5deg Dutch tilt
+      originXPct = 50 + lateralBias * 1.8;
+      originYPct = 38.5;
+
+      const accelProgress = interpolate(
+        localFrame,
+        [0, Math.max(1, maxFrame)],
+        [0, 1],
+        {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: ACCEL_PUSH_BEZIER,
+        }
+      );
+
+      targetScale = interpolate(accelProgress, [0, 1], [1.0, 1.16]);
+      const dutchTiltDeg = interpolate(
+        accelProgress,
+        [0, 0.35, 1],
+        [0.45, 1.2, 1.5],
+        {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }
+      );
+      rotateZDeg = dutchTiltDeg * lateralBias;
+      translateY = interpolate(accelProgress, [0, 1], [0, -14]);
+      vignetteEdgeAlpha =
+        0.4 + 0.16 * (0.5 + 0.5 * Math.sin(localFrame / 5.5));
+      break;
+    }
+  }
+
+  // SFX subtle micro-punch when an impact SFX fires on a non-slam preset
   const normalizedSfx = (scene.sfx ?? scene.sfxPath ?? '')
     .replace(/^sfx\//i, '')
     .replace(/\.mp3$/i, '')
@@ -160,93 +411,99 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     .toLowerCase();
   const hasImpactSfx = IMPACT_SFX_SET.has(normalizedSfx);
   const applySfxMicroPunch = hasImpactSfx && activePreset !== 'impact-slam';
-  const lateralBias = scene.index % 2 === 0 ? 1 : -1;
 
-  const impactSpring =
-    applySfxMicroPunch && localFrame < 12
-      ? spring({
-          frame: localFrame,
-          fps,
-          durationInFrames: 12,
-          config: {
-            damping: 11,
-            stiffness: 320,
-            mass: 0.45,
-          },
-        })
-      : 1;
-
-  const rawImpactScale =
-    applySfxMicroPunch && localFrame < 12
-      ? interpolate(impactSpring, [0, 1], [1.05, 1.0])
+  const sfxPunchScale =
+    applySfxMicroPunch && localFrame < 8
+      ? interpolate(
+          spring({
+            frame: localFrame,
+            fps,
+            config: {damping: 12, stiffness: 360, mass: 0.42},
+          }),
+          [0, 1],
+          [1.035, 1.0]
+        )
       : 1.0;
 
-  const impactDecay =
-    applySfxMicroPunch && localFrame < 12
-      ? interpolate(localFrame, [0, 12], [1, 0], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-        })
-      : 0;
-
-  const impactShakeDeg =
-    impactDecay > 0
-      ? Math.sin(localFrame * 2.4) * 0.8 * impactDecay * lateralBias
-      : 0;
-
-  const minShakeSafeScale =
-    1 + ((Math.abs(impactShakeDeg) * Math.PI) / 180) * 1.35;
-  const videoImpactScale = Math.max(rawImpactScale, minShakeSafeScale);
-  const videoImpactTransform =
-    applySfxMicroPunch && localFrame < 12
-      ? `scale(${videoImpactScale.toFixed(4)}) rotate(${impactShakeDeg.toFixed(
-          3
-        )}deg)`
-      : undefined;
-
-  // Quick 6-frame warm/white impact flash overlay on impact SFX or impact-slam
   const triggerImpactFlash =
-    hasImpactSfx || activePreset === 'impact-slam';
+    normalizedSfx === 'vine-boom' || activePreset === 'impact-slam';
   const impactFlashOpacity =
-    triggerImpactFlash && localFrame < 6
-      ? interpolate(localFrame, [0, 6], [0.22, 0], {
+    triggerImpactFlash && localFrame < 5
+      ? interpolate(localFrame, [0, 5], [0.2, 0], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         })
       : 0;
 
-  // 3. Motivated optical rack-focus handover during transition overlap only
-  const incomingBlurPx =
-    scene.fadeInFrames > 0
-      ? interpolate(
-          localFrame,
-          [0, Math.max(1, scene.fadeInFrames * 0.75)],
-          [2.0, 0],
-          {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-            easing: OPTICAL_DISSOLVE_BEZIER,
-          }
-        )
-      : 0;
+  const combinedTranslateX =
+    translateX + incomingWhipOffsetX + outgoingWhipOffsetX;
+  const combinedScale = targetScale * sfxPunchScale;
 
-  const outgoingStart = Math.max(0, maxFrame - outgoingFadeFrames);
-  const outgoingBlurPx =
-    outgoingFadeFrames > 0 && localFrame > outgoingStart
-      ? interpolate(localFrame, [outgoingStart, maxFrame], [0, 1.6], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-          easing: OPTICAL_DISSOLVE_BEZIER,
-        })
-      : 0;
+  const safeMinScale = computeSafeMinScale({
+    tx: combinedTranslateX,
+    ty: translateY,
+    originXPct,
+    originYPct,
+    rotZDeg: rotateZDeg,
+  });
 
-  const activeBlurPx = Math.max(incomingBlurPx, outgoingBlurPx);
+  // For .mp4 videos, enforce safeMinScale directly on the single OffthreadVideo instance
+  // so no duplicate video decoder is spawned. For .png images, render an ambient blurred
+  // bleed-guard backdrop whenever combinedScale < safeMinScale so exact 1.00x-1.03x scales
+  // preserve full framing without black corner bleed.
+  const finalScale =
+    resolvedAsset.kind === 'video'
+      ? Math.max(combinedScale, safeMinScale)
+      : combinedScale;
 
-  // 4. Branch A: Hybrid Animated Video Clip (<NN>.mp4 via OffthreadVideo)
-  if (scene.videoFile) {
-    const loopFrames = Math.max(
-      1,
-      scene.videoDurationFrames ?? scene.visualDurationFrames
+  const needsImageBleedBackdrop =
+    resolvedAsset.kind === 'image' && finalScale < safeMinScale + 0.008;
+
+  const plateTransform = [
+    `translate3d(${combinedTranslateX.toFixed(2)}px, ${translateY.toFixed(
+      2
+    )}px, 0)`,
+    `rotate(${rotateZDeg.toFixed(3)}deg)`,
+    `scale(${(finalScale * whipStretchX).toFixed(4)}, ${finalScale.toFixed(
+      4
+    )})`,
+  ].join(' ');
+
+  const whipBlurFilterId = `scene-whip-blur-${scene.index}`;
+  const applyWhipBlurFilter = whipMotionBlurX > 0.45;
+
+  // 5. Branch A: User Flow .mp4 Video Asset (Full-screen 1080x1920 cover fit, muted, NO StickmanRig)
+  if (resolvedAsset.kind === 'video') {
+    const videoSrc = resolvedAsset.isExternalUrl
+      ? resolvedAsset.srcPath
+      : staticFile(resolvedAsset.srcPath);
+
+    const srcFrames = scene.videoDurationFrames;
+    const shouldStretchToScene =
+      typeof srcFrames === 'number' &&
+      srcFrames > 0 &&
+      srcFrames < totalFrames &&
+      srcFrames >= totalFrames * 0.55;
+    const shouldLoopShortClip =
+      typeof srcFrames === 'number' &&
+      srcFrames > 0 &&
+      srcFrames < totalFrames * 0.55;
+
+    const playbackRate = shouldStretchToScene
+      ? Math.max(0.55, (srcFrames - 1) / totalFrames)
+      : 1;
+
+    const videoElement = (
+      <OffthreadVideo
+        src={videoSrc}
+        muted
+        playbackRate={playbackRate}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+        }}
+      />
     );
 
     return (
@@ -255,30 +512,49 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
           opacity,
           overflow: 'hidden',
           backgroundColor: '#000000',
+          isolation: 'isolate',
+          zIndex: scene.index + 1,
         }}
       >
+        {applyWhipBlurFilter && (
+          <svg width="0" height="0" style={{position: 'absolute'}}>
+            <defs>
+              <filter
+                id={whipBlurFilterId}
+                x="-5%"
+                y="-5%"
+                width="110%"
+                height="110%"
+              >
+                <feGaussianBlur
+                  in="SourceGraphic"
+                  stdDeviation={`${whipMotionBlurX.toFixed(2)} 0`}
+                  edgeMode="duplicate"
+                />
+              </filter>
+            </defs>
+          </svg>
+        )}
+
         <AbsoluteFill
           style={{
-            transform: videoImpactTransform,
-            transformOrigin: '50% 50%',
-            filter:
-              activeBlurPx > 0.06
-                ? `blur(${activeBlurPx.toFixed(2)}px)`
-                : undefined,
+            transform: plateTransform,
+            transformOrigin: `${originXPct.toFixed(2)}% ${originYPct.toFixed(
+              2
+            )}%`,
+            filter: applyWhipBlurFilter
+              ? `url(#${whipBlurFilterId})`
+              : undefined,
             willChange: 'transform',
           }}
         >
-          <Loop durationInFrames={loopFrames} layout="none">
-            <OffthreadVideo
-              src={staticFile(scene.videoFile)}
-              muted
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
-          </Loop>
+          {shouldLoopShortClip ? (
+            <Loop durationInFrames={Math.max(1, srcFrames!)} layout="none">
+              {videoElement}
+            </Loop>
+          ) : (
+            videoElement
+          )}
         </AbsoluteFill>
 
         {impactFlashOpacity > 0.001 && (
@@ -294,13 +570,14 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
 
         <AbsoluteFill
           style={{
-            background:
-              'radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 54%, rgba(0, 0, 0, 0.42) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.48) 100%)',
+            background: `radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, ${vignetteEdgeAlpha.toFixed(
+              3
+            )}) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.44) 100%)`,
             pointerEvents: 'none',
           }}
         />
 
-        {/* Procedural 2D Comic Vector Effects Overlay (inside Shorts safe zone) */}
+        {/* Procedural 2D Comic Vector Effects Overlay on top of User Flow Video */}
         <VectorEffectsOverlay
           vectorEffect={scene.vectorEffect}
           sfx={scene.sfx}
@@ -310,126 +587,81 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     );
   }
 
-  // 5. Branch B (Procedural Stickman): When visualStyle === "stickman" and no image/video file is provided
-  const imageSrc = (scene.imageFile || scene.imagePath || '').trim();
-  const effectiveVisualStyle = (
-    scene.visualStyle ??
-    episodeVisualStyle ??
-    ''
-  )
-    .trim()
-    .toLowerCase();
-  const isProceduralStickman =
-    !imageSrc &&
-    (scene.renderMode === 'procedural-stickman' ||
-      effectiveVisualStyle === 'stickman');
-
-  if (isProceduralStickman) {
-    let stickmanCamScale = 1.0;
-    let stickmanCamX = 0;
-    let stickmanCamY = 0;
-    let stickmanCamRot = 0;
-
-    if (activePreset === 'impact-slam') {
-      stickmanCamScale =
-        localFrame <= 8
-          ? interpolate(localFrame, [0, 8], [1.15, 1.0], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-              easing: SLAM_SNAP_BEZIER,
-            })
-          : 1.0;
-      const shakeDecay =
-        localFrame < 12
-          ? interpolate(localFrame, [0, 12], [1, 0], {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-            })
-          : 0;
-      stickmanCamX = Math.sin(localFrame * 2.9) * 14 * shakeDecay * lateralBias;
-      stickmanCamY = Math.cos(localFrame * 3.7) * 10 * shakeDecay;
-      stickmanCamRot =
-        Math.sin(localFrame * 2.3) * 0.9 * shakeDecay * lateralBias;
-      if (shakeDecay > 0) {
-        stickmanCamScale = Math.max(stickmanCamScale, 1.035);
-      }
-    } else if (activePreset === 'dramatic-zoom') {
-      const p = computeSealedMoveProgress(
-        localFrame,
-        totalFrames,
-        DOLLY_PUSH_BEZIER
-      );
-      stickmanCamScale = interpolate(p, [0, 1], [1.0, 1.09]);
-      stickmanCamY = interpolate(p, [0, 1], [0, -14]);
-    } else if (activePreset === 'panic-shake') {
-      const p = computeSealedMoveProgress(
-        localFrame,
-        totalFrames,
-        DOLLY_PUSH_BEZIER
-      );
-      stickmanCamScale = interpolate(p, [0, 1], [1.02, 1.08]);
-      stickmanCamX = Math.sin(localFrame * 2.2) * 3.5;
-      stickmanCamY = Math.cos(localFrame * 2.6) * 3.0;
-    } else if (activePreset === 'whip-pan') {
-      const whipSpring = spring({
-        frame: localFrame,
-        fps,
-        config: {damping: 11, stiffness: 235, mass: 0.58},
-      });
-      stickmanCamScale = 1.06;
-      stickmanCamX = (1 - whipSpring) * -lateralBias * 58;
-    }
-
-    const stickmanTransform =
-      stickmanCamScale !== 1 ||
-      stickmanCamX !== 0 ||
-      stickmanCamY !== 0 ||
-      stickmanCamRot !== 0
-        ? `translate3d(${stickmanCamX.toFixed(2)}px, ${stickmanCamY.toFixed(
-            2
-          )}px, 0) rotate(${stickmanCamRot.toFixed(
-            3
-          )}deg) scale(${stickmanCamScale.toFixed(4)})`
-        : undefined;
-
-    const localSpeakingStart = Math.max(
-      0,
-      scene.narrationStartFrame - scene.startFrame
-    );
+  // 6. Branch B: User Flow .png Image Asset (Full-screen 1080x1920 cover fit, NO StickmanRig)
+  if (resolvedAsset.kind === 'image') {
+    const imageSrc = resolvedAsset.isExternalUrl
+      ? resolvedAsset.srcPath
+      : staticFile(resolvedAsset.srcPath);
 
     return (
       <AbsoluteFill
         style={{
           opacity,
           overflow: 'hidden',
-          backgroundColor: '#FAF3E8',
+          backgroundColor: '#0c0f17',
+          isolation: 'isolate',
+          zIndex: scene.index + 1,
         }}
       >
+        {applyWhipBlurFilter && (
+          <svg width="0" height="0" style={{position: 'absolute'}}>
+            <defs>
+              <filter
+                id={whipBlurFilterId}
+                x="-5%"
+                y="-5%"
+                width="110%"
+                height="110%"
+              >
+                <feGaussianBlur
+                  in="SourceGraphic"
+                  stdDeviation={`${whipMotionBlurX.toFixed(2)} 0`}
+                  edgeMode="duplicate"
+                />
+              </filter>
+            </defs>
+          </svg>
+        )}
+
+        {/* Ambient Bleed-Guard Backdrop (only active when 1.0x-1.03x tilt/whip needs corner fill) */}
+        {needsImageBleedBackdrop && (
+          <AbsoluteFill
+            style={{
+              transform: 'scale(1.18)',
+              filter: 'blur(20px) brightness(0.72)',
+            }}
+          >
+            <Img
+              src={imageSrc}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              }}
+            />
+          </AbsoluteFill>
+        )}
+
+        {/* Full-Screen 1080x1920 User Flow Image Subject Plate */}
         <AbsoluteFill
           style={{
-            transform: stickmanTransform,
-            transformOrigin: '50% 44%',
-            filter:
-              activeBlurPx > 0.06
-                ? `blur(${activeBlurPx.toFixed(2)}px)`
-                : undefined,
+            transform: plateTransform,
+            transformOrigin: `${originXPct.toFixed(2)}% ${originYPct.toFixed(
+              2
+            )}%`,
+            filter: applyWhipBlurFilter
+              ? `url(#${whipBlurFilterId})`
+              : undefined,
             willChange: 'transform',
           }}
         >
-          <StickmanRig
-            narration={scene.narration}
-            flowImagePrompt={scene.flowImagePrompt}
-            narratorGender={scene.narratorGender ?? episodeNarratorGender}
-            characterAnchor={scene.characterAnchor ?? episodeCharacterAnchor}
-            secondaryCharacterAnchor={
-              scene.secondaryCharacterAnchor ?? episodeSecondaryCharacterAnchor
-            }
-            animPreset={scene.animPreset}
-            vectorEffect={scene.vectorEffect}
-            sfx={scene.sfx}
-            sceneIndex={scene.index}
-            speakingStartFrame={localSpeakingStart}
-            speakingDurationFrames={scene.narrationDurationFrames}
+          <Img
+            src={imageSrc}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
           />
         </AbsoluteFill>
 
@@ -444,7 +676,16 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
           />
         )}
 
-        {/* Procedural 2D Comic Vector Effects Overlay layered directly above StickmanRig */}
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, ${vignetteEdgeAlpha.toFixed(
+              3
+            )}) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.44) 100%)`,
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Procedural 2D Comic Vector Effects Overlay on top of User Flow Image */}
         <VectorEffectsOverlay
           vectorEffect={scene.vectorEffect}
           sfx={scene.sfx}
@@ -454,440 +695,71 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     );
   }
 
-  // 6. Branch C: Image-based 2D Vector / Editorial Scene Motion Engine
-  // Driven by `scene.animPreset` (falling back smoothly to `scene.motion`)
-  const phase = scene.index * 1.93;
-
-  const transitionScaleSettle =
-    scene.fadeInFrames > 0
-      ? interpolate(localFrame, [0, scene.fadeInFrames], [0.01, 0], {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-          easing: OPTICAL_DISSOLVE_BEZIER,
-        }) * (previousMotion === 'zoom-out' ? -1 : 1)
-      : 0;
-
-  const gimbalDriftX =
-    Math.sin(localFrame * 0.048 + phase) * 1.5 +
-    Math.cos(localFrame * 0.023 + phase * 0.7) * 0.8;
-  const gimbalDriftY =
-    Math.cos(localFrame * 0.041 + phase * 1.3) * 2.2 +
-    Math.sin(localFrame * 0.019 + phase) * 1.1;
-
-  let targetScale = 1.1;
-  let translateX = 0;
-  let translateY = 0;
-  let rotateZDeg = 0;
-  let rotateXDeg = 0;
-  let rotateYDeg = 0;
-  let originXPct = 50;
-  let originYPct = 40;
-  let vignetteEdgeAlpha = 0.42;
-  let allowPopUnderOne = false;
-
-  if (activePreset) {
-    switch (activePreset) {
-      case 'bouncy-talk': {
-        // Shot-Director Dialogue / Storytelling:
-        // Spring pop-in entrance (scale 0.94 -> 1.03 -> 1.0) + continuous rhythmic
-        // vertical bobbing (Math.sin(frame / 4.5) * 6px) and slight tilt (±0.8 deg).
-        allowPopUnderOne = true;
-        originXPct = 50;
-        originYPct = 44;
-
-        const popSpring = spring({
-          frame: localFrame,
-          fps,
-          config: {
-            damping: 6.3,
-            stiffness: 310,
-            mass: 0.5,
-          },
-        });
-        // Underdamped spring starts at 0 (0.94), overshoots to ~1.48 (1.029 ~ 1.03), settles at 1.0 (1.00)
-        const popEnvelope = 0.94 + 0.06 * popSpring;
-        // Subtle 1.045 bleed-cover base ensures 6px bob & ±0.8deg tilt stay seamless at rest
-        targetScale = popEnvelope * 1.045;
-
-        translateY = Math.sin(localFrame / 4.5) * 6;
-        translateX = Math.cos(localFrame / 9 + phase) * 2.4;
-        rotateZDeg = Math.sin(localFrame / 6.2 + phase) * 0.8;
-        break;
-      }
-
-      case 'impact-slam': {
-        // Shot-Director Hook / Shock:
-        // Fast scale slam (1.22 -> 1.0 in 8 frames) + decaying X/Y camera shake for 12 frames.
-        allowPopUnderOne = true;
-        originXPct = 50;
-        originYPct = 40;
-
-        const slamCurve =
-          localFrame <= 8
-            ? interpolate(localFrame, [0, 8], [1.22, 1.0], {
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-                easing: SLAM_SNAP_BEZIER,
-              })
-            : 1.0 +
-              interpolate(localFrame, [8, Math.max(9, maxFrame)], [0, 0.032], {
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-              });
-
-        const shakeDecay =
-          localFrame < 12
-            ? interpolate(localFrame, [0, 12], [1, 0], {
-                extrapolateLeft: 'clamp',
-                extrapolateRight: 'clamp',
-              })
-            : 0;
-
-        const shakeX = Math.sin(localFrame * 2.9) * 20 * shakeDecay * lateralBias;
-        const shakeY = Math.cos(localFrame * 3.7) * 15 * shakeDecay;
-        const shakeRot =
-          Math.sin(localFrame * 2.35) * 1.35 * shakeDecay * lateralBias;
-
-        // 1.05 base cover margin prevents black edges during the 12-frame decaying shake
-        targetScale = slamCurve * 1.05;
-        translateX = shakeX + gimbalDriftX * 0.5;
-        translateY = shakeY + gimbalDriftY * 0.5;
-        rotateZDeg = shakeRot;
-        break;
-      }
-
-      case 'panic-shake': {
-        // Rapid nervous micro-tremor + gradual zoom-in tension
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          DOLLY_PUSH_BEZIER
-        );
-        originXPct = 50 + lateralBias * 1.5;
-        originYPct = 39;
-
-        targetScale = interpolate(p, [0, 1], [1.08, 1.19]);
-        translateX =
-          Math.sin(localFrame * 2.15 + phase) * 4.6 +
-          Math.cos(localFrame * 3.45 + phase * 1.3) * 2.3;
-        translateY =
-          Math.cos(localFrame * 2.55 + phase) * 4.1 +
-          Math.sin(localFrame * 3.85 + phase * 0.8) * 2.0 -
-          p * 10;
-        rotateZDeg =
-          lateralBias * 1.45 + Math.sin(localFrame * 1.9 + phase) * 0.65;
-        vignetteEdgeAlpha = 0.48;
-        break;
-      }
-
-      case 'whip-pan': {
-        // Shot-Director Urgency / Chase:
-        // Brisk horizontal pan with bouncy spring settle
-        const whipSpring = spring({
-          frame: localFrame,
-          fps,
-          config: {
-            damping: 10.5,
-            stiffness: 235,
-            mass: 0.58,
-          },
-        });
-
-        originXPct = 50;
-        originYPct = 42;
-        targetScale = 1.145;
-
-        const whipOffsetX = (1 - whipSpring) * -lateralBias * 116;
-        const whipBankDeg = (1 - whipSpring) * -lateralBias * 2.3;
-
-        translateX = whipOffsetX + gimbalDriftX * 0.85;
-        translateY =
-          Math.sin(localFrame / 7 + phase) * 3.2 + gimbalDriftY * 0.7;
-        rotateZDeg = whipBankDeg;
-        rotateYDeg = (1 - whipSpring) * lateralBias * 1.6;
-        break;
-      }
-
-      case 'dramatic-zoom': {
-        // Shot-Director Suspense / Betrayal:
-        // Smooth dolly zoom + subtle 2-deg Dutch horizon tilt + subtle vignette pulse
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          DOLLY_PUSH_BEZIER
-        );
-        originXPct = 50 + lateralBias * 2.2;
-        originYPct = 37.5;
-
-        targetScale = interpolate(p, [0, 1], [1.07, 1.2]);
-        translateX =
-          interpolate(p, [0, 1], [-lateralBias * 6, lateralBias * 10]) +
-          gimbalDriftX * 0.65;
-        translateY = interpolate(p, [0, 1], [14, -22]) + gimbalDriftY * 0.65;
-        rotateZDeg = interpolate(p, [0, 1], [0.4, 2.2]) * lateralBias;
-        rotateXDeg = interpolate(p, [0, 1], [0.35, 0.05]);
-
-        // Subtle suspense vignette pulse
-        vignetteEdgeAlpha =
-          0.42 + 0.2 * (0.5 + 0.5 * Math.sin(localFrame / 5.5));
-        break;
-      }
-    }
-  } else {
-    // Legacy smooth fallback to `scene.motion`
-    switch (scene.motion) {
-      case 'zoom-in': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          DOLLY_PUSH_BEZIER
-        );
-        originXPct = 50 + lateralBias * 2.8;
-        originYPct = 38.5;
-        targetScale = interpolate(p, [0, 1], [1.08, 1.175]);
-        translateX =
-          interpolate(p, [0, 1], [-lateralBias * 5, lateralBias * 8]) +
-          gimbalDriftX;
-        translateY = interpolate(p, [0, 1], [12, -20]) + gimbalDriftY;
-        rotateXDeg = interpolate(p, [0, 1], [0.45, 0.05]);
-        rotateYDeg = interpolate(p, [0, 1], [-lateralBias * 0.35, 0]);
-        rotateZDeg = Math.sin(p * Math.PI) * lateralBias * 0.12;
-        break;
-      }
-
-      case 'zoom-out': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          DOLLY_PULL_BEZIER
-        );
-        originXPct = 50 - lateralBias * 2.6;
-        originYPct = 39.5;
-        targetScale = interpolate(p, [0, 1], [1.175, 1.08]);
-        translateX =
-          interpolate(p, [0, 1], [lateralBias * 8, 0]) + gimbalDriftX * 0.9;
-        translateY = interpolate(p, [0, 1], [-20, 8]) + gimbalDriftY * 0.9;
-        rotateXDeg = interpolate(p, [0, 1], [-0.38, 0.14]);
-        rotateYDeg = interpolate(p, [0, 1], [lateralBias * 0.35, 0]);
-        rotateZDeg = -Math.sin(p * Math.PI) * lateralBias * 0.11;
-        break;
-      }
-
-      case 'pan-left': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          LATERAL_TRUCK_BEZIER
-        );
-        const arcBell = Math.sin(p * Math.PI);
-        originXPct = 48.5;
-        originYPct = 42;
-        targetScale = interpolate(p, [0, 1], [1.148, 1.174]);
-        translateX = interpolate(p, [0, 1], [44, -44]) + gimbalDriftX * 0.75;
-        translateY =
-          interpolate(p, [0, 1], [11, -11]) - arcBell * 4 + gimbalDriftY * 0.8;
-        rotateYDeg = interpolate(p, [0, 1], [-0.95, 0.95]);
-        rotateXDeg = arcBell * 0.22;
-        rotateZDeg = arcBell * 0.16;
-        break;
-      }
-
-      case 'pan-right': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          LATERAL_TRUCK_BEZIER
-        );
-        const arcBell = Math.sin(p * Math.PI);
-        originXPct = 51.5;
-        originYPct = 42;
-        targetScale = interpolate(p, [0, 1], [1.148, 1.174]);
-        translateX = interpolate(p, [0, 1], [-44, 44]) + gimbalDriftX * 0.75;
-        translateY =
-          interpolate(p, [0, 1], [-11, 11]) - arcBell * 4 + gimbalDriftY * 0.8;
-        rotateYDeg = interpolate(p, [0, 1], [0.95, -0.95]);
-        rotateXDeg = arcBell * 0.22;
-        rotateZDeg = -arcBell * 0.16;
-        break;
-      }
-
-      case 'pan-up': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          LATERAL_TRUCK_BEZIER
-        );
-        originXPct = 50;
-        originYPct = 44;
-        targetScale = interpolate(p, [0, 1], [1.13, 1.17]);
-        translateX = gimbalDriftX * 0.8;
-        translateY = interpolate(p, [0, 1], [48, -48]) + gimbalDriftY * 0.7;
-        rotateXDeg = interpolate(p, [0, 1], [0.6, -0.4]);
-        break;
-      }
-
-      case 'subtle-shake': {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          SHOULDER_CREEP_BEZIER
-        );
-        const edgeDamp =
-          interpolate(localFrame, [0, 8], [0.55, 1], {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-          }) *
-          interpolate(
-            localFrame,
-            [Math.max(9, maxFrame - 10), maxFrame],
-            [1, 0.6],
-            {
-              extrapolateLeft: 'clamp',
-              extrapolateRight: 'clamp',
-            }
-          );
-
-        originXPct = 50 + lateralBias * 1.8;
-        originYPct = 40.5;
-        targetScale = interpolate(p, [0, 1], [1.095, 1.145]);
-
-        const shoulderSwayX =
-          Math.sin(localFrame * 0.14 + phase) * 4.4 +
-          Math.sin(localFrame * 0.37 + phase * 1.7) * 1.8 +
-          Math.cos(localFrame * 0.63 + phase) * 0.85;
-        const breathBobY =
-          Math.cos(localFrame * 0.17 + phase * 0.8) * 5.8 +
-          Math.sin(localFrame * 0.44 + phase * 1.4) * 2.5 +
-          Math.sin(localFrame * 0.71 + phase * 0.5) * 1.0;
-
-        translateX = shoulderSwayX * edgeDamp;
-        translateY = breathBobY * edgeDamp - p * 8;
-        rotateZDeg =
-          (Math.sin(localFrame * 0.12 + phase) * 0.28 +
-            Math.cos(localFrame * 0.31 + phase * 1.2) * 0.12) *
-          edgeDamp;
-        rotateXDeg = Math.cos(localFrame * 0.15 + phase) * 0.3 * edgeDamp;
-        rotateYDeg = Math.sin(localFrame * 0.11 + phase) * 0.28 * edgeDamp;
-        break;
-      }
-
-      default: {
-        const p = computeSealedMoveProgress(
-          localFrame,
-          totalFrames,
-          DOLLY_PUSH_BEZIER
-        );
-        targetScale = interpolate(p, [0, 1], [1.08, 1.16]);
-        translateX = gimbalDriftX;
-        translateY = interpolate(p, [0, 1], [10, -16]) + gimbalDriftY;
-        break;
-      }
-    }
-  }
-
-  const safeMinScale = computeSafeMinScale({
-    tx: translateX,
-    ty: translateY,
-    originXPct,
-    originYPct,
-    rotZDeg: rotateZDeg,
-    rotXDeg: rotateXDeg,
-    rotYDeg: rotateYDeg,
-  });
-
-  const baseMotionScale = allowPopUnderOne
-    ? Math.max(0.96, targetScale + transitionScaleSettle)
-    : Math.max(
-        Math.min(1.24, Math.max(1.07, targetScale + transitionScaleSettle)),
-        safeMinScale
-      );
-
-  const finalScale = baseMotionScale * rawImpactScale;
-  const finalRotateZ = rotateZDeg + impactShakeDeg;
-
-  const plateTransform = [
-    'perspective(1450px)',
-    `translate3d(${translateX.toFixed(3)}px, ${translateY.toFixed(3)}px, 0)`,
-    `rotateX(${rotateXDeg.toFixed(3)}deg)`,
-    `rotateY(${rotateYDeg.toFixed(3)}deg)`,
-    `rotateZ(${finalRotateZ.toFixed(3)}deg)`,
-    `scale(${finalScale.toFixed(4)})`,
-  ].join(' ');
-
-  const fgParallaxX = translateX * 1.55 + gimbalDriftX * 1.3;
-  const fgParallaxY = translateY * 1.45 + gimbalDriftY * 1.3;
-  const fgScale = Math.max(1.14, 1 + Math.max(0.06, baseMotionScale - 1) * 1.4);
-  const fgTransform = `translate3d(${fgParallaxX.toFixed(
-    2
-  )}px, ${fgParallaxY.toFixed(2)}px, 0) scale(${fgScale.toFixed(4)})`;
-
-  const keyLightX = lateralBias > 0 ? 24 : 76;
+  // 7. Branch C: Procedural Stickman Fallback (ONLY when NO user .png or .mp4 asset exists)
+  const localSpeakingStart = Math.max(
+    0,
+    scene.narrationStartFrame - scene.startFrame
+  );
 
   return (
     <AbsoluteFill
       style={{
         opacity,
         overflow: 'hidden',
-        backgroundColor: '#0c0f17',
+        backgroundColor: '#FAF3E8',
+        isolation: 'isolate',
+        zIndex: scene.index + 1,
       }}
     >
-      {/* Ambient Bleed-Guard Backdrop (prevents black borders during bouncy-talk 0.94 pop-in or heavy shake) */}
-      {imageSrc && allowPopUnderOne ? (
-        <AbsoluteFill
-          style={{
-            transform: 'scale(1.16)',
-            filter: 'blur(24px) brightness(0.62)',
-          }}
-        >
-          <Img
-            src={staticFile(imageSrc)}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-            }}
-          />
-        </AbsoluteFill>
-      ) : null}
+      {applyWhipBlurFilter && (
+        <svg width="0" height="0" style={{position: 'absolute'}}>
+          <defs>
+            <filter
+              id={whipBlurFilterId}
+              x="-5%"
+              y="-5%"
+              width="110%"
+              height="110%"
+            >
+              <feGaussianBlur
+                in="SourceGraphic"
+                stdDeviation={`${whipMotionBlurX.toFixed(2)} 0`}
+                edgeMode="duplicate"
+              />
+            </filter>
+          </defs>
+        </svg>
+      )}
 
-      {/* Midground 9:16 Vertical Subject Plate */}
       <AbsoluteFill
         style={{
           transform: plateTransform,
-          transformOrigin: `${originXPct.toFixed(2)}% ${originYPct.toFixed(2)}%`,
-          filter:
-            activeBlurPx > 0.06
-              ? `blur(${activeBlurPx.toFixed(2)}px)`
-              : undefined,
+          transformOrigin: `${originXPct.toFixed(2)}% ${originYPct.toFixed(
+            2
+          )}%`,
+          filter: applyWhipBlurFilter
+            ? `url(#${whipBlurFilterId})`
+            : undefined,
           willChange: 'transform',
         }}
       >
-        {imageSrc ? (
-          <Img
-            src={staticFile(imageSrc)}
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-            }}
-          />
-        ) : null}
+        <StickmanRig
+          narration={scene.narration}
+          flowImagePrompt={scene.flowImagePrompt}
+          narratorGender={scene.narratorGender ?? episodeNarratorGender}
+          characterAnchor={scene.characterAnchor ?? episodeCharacterAnchor}
+          secondaryCharacterAnchor={
+            scene.secondaryCharacterAnchor ?? episodeSecondaryCharacterAnchor
+          }
+          animPreset={activePreset}
+          vectorEffect={scene.vectorEffect}
+          sfx={scene.sfx}
+          sceneIndex={scene.index}
+          speakingStartFrame={localSpeakingStart}
+          speakingDurationFrames={scene.narrationDurationFrames}
+        />
       </AbsoluteFill>
 
-      {/* Foreground 2.5D Parallax Motivated Key-Light & Atmospheric Depth Plane */}
-      <AbsoluteFill
-        style={{
-          transform: fgTransform,
-          transformOrigin: '50% 50%',
-          background: `radial-gradient(circle at ${keyLightX}% 15%, rgba(255, 244, 218, 0.085) 0%, rgba(255, 244, 218, 0.02) 34%, rgba(0, 0, 0, 0) 64%), radial-gradient(circle at ${
-            100 - keyLightX
-          }% 85%, rgba(18, 28, 48, 0.16) 0%, rgba(0, 0, 0, 0) 56%)`,
-          pointerEvents: 'none',
-          willChange: 'transform',
-        }}
-      />
-
-      {/* 6-Frame Warm/White SFX / Slam Impact Flash Overlay */}
       {impactFlashOpacity > 0.001 && (
         <AbsoluteFill
           style={{
@@ -899,17 +771,6 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         />
       )}
 
-      {/* Subtle Cinematic Dark Edge Vignette (with dramatic-zoom pulse support) */}
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, ${vignetteEdgeAlpha.toFixed(
-            3
-          )}) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.48) 100%)`,
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Procedural 2D Comic Vector Effects Overlay (strictly inside Shorts safe zone) */}
       <VectorEffectsOverlay
         vectorEffect={scene.vectorEffect}
         sfx={scene.sfx}

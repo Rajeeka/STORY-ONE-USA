@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import {
   AbsoluteFill,
   Audio,
@@ -10,20 +10,32 @@ import {
 } from 'remotion';
 import {CaptionsOverlay} from './components/CaptionsOverlay';
 import {SceneVisual} from './components/SceneVisual';
+import {
+  WHIP_TRANSITION_FRAMES,
+  WhipPanTransitionOverlay,
+  resolveCutWhipDirection,
+} from './components/WhipPanTransitionOverlay';
 import type {EpisodeInputProps} from './types';
+import {normalizeEpisodeInputProps} from './utils/sceneAssets';
 
-export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
-  episodeId,
-  visualStyle,
-  narratorGender,
-  characterAnchor,
-  secondaryCharacterAnchor,
-  totalDurationFrames,
-  bgmPath,
-  bgmVolume,
-  scenes,
-}) => {
+export const EpisodeComposition: React.FC<EpisodeInputProps> = (rawProps) => {
   const frame = useCurrentFrame();
+  const normalized = useMemo(
+    () => normalizeEpisodeInputProps(rawProps),
+    [rawProps]
+  );
+
+  const {
+    episodeId,
+    visualStyle,
+    narratorGender,
+    characterAnchor,
+    secondaryCharacterAnchor,
+    totalDurationFrames,
+    bgmPath,
+    bgmVolume,
+    scenes,
+  } = normalized;
 
   if (!scenes || scenes.length === 0) {
     return (
@@ -50,7 +62,7 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
 
   // Shot-Director Rule ("Frame 0 is the poster"): open on a composed, visible frame
   // (never solid black on frame 0), with a smooth cubic-bezier curtain fade-out at the end.
-  const introVeilOpacity = interpolate(frame, [0, 8], [0.14, 0], {
+  const introVeilOpacity = interpolate(frame, [0, 6], [0.12, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.25, 0.1, 0.25, 1.0),
@@ -74,10 +86,21 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
 
   return (
     <AbsoluteFill style={{backgroundColor: '#000000'}}>
-      {/* 1. Overlapping Visual Scenes with Shot-Director 2.5D Camera & Optical Dissolves */}
+      {/* 1. Overlapping Visual Scenes with Fast Viral 2.5D Kinetic Camera Choreography */}
       {scenes.map((scene, idx) => {
         const nextScene = idx < scenes.length - 1 ? scenes[idx + 1] : undefined;
-        const prevScene = idx > 0 ? scenes[idx - 1] : undefined;
+        const incomingWhipDirection =
+          idx > 0 ? resolveCutWhipDirection(scene, idx) : 1;
+        const outgoingWhipDirection = nextScene
+          ? resolveCutWhipDirection(nextScene, idx + 1)
+          : 1;
+        const outgoingWhipFrames = nextScene
+          ? Math.min(
+              WHIP_TRANSITION_FRAMES,
+              Math.max(0, nextScene.fadeInFrames)
+            )
+          : 0;
+
         return (
           <Sequence
             key={scene.id}
@@ -87,8 +110,10 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
           >
             <SceneVisual
               scene={scene}
-              outgoingFadeFrames={nextScene ? nextScene.fadeInFrames : 0}
-              previousMotion={prevScene?.motion}
+              episodeId={episodeId}
+              incomingWhipDirection={incomingWhipDirection}
+              outgoingWhipDirection={outgoingWhipDirection}
+              outgoingFadeFrames={outgoingWhipFrames}
               episodeVisualStyle={visualStyle}
               episodeNarratorGender={narratorGender}
               episodeCharacterAnchor={characterAnchor}
@@ -98,22 +123,25 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
         );
       })}
 
-      {/* 2. Viral USA Shorts Word-by-Word Pop Captions (strictly inside Shorts safe zone: bottom >= 452px, clear of right icon rail) */}
+      {/* 2. Fast 6-Frame Whip-Pan Directional Swipe + Horizontal Motion-Blur Streak Overlays */}
+      <WhipPanTransitionOverlay scenes={scenes} />
+
+      {/* 3. Viral USA Shorts Word-by-Word Pop Captions (strictly inside Shorts safe zone: bottom >= 452px, clear of right icon rail) */}
       <CaptionsOverlay scenes={scenes} />
 
-      {/* 3. Intro / Outro Cinema Bookend Fade */}
+      {/* 4. Intro / Outro Cinema Bookend Fade */}
       {bookendFadeOpacity > 0.001 && (
         <AbsoluteFill
           style={{
             backgroundColor: '#000000',
             opacity: bookendFadeOpacity,
             pointerEvents: 'none',
-            zIndex: 50,
+            zIndex: 150,
           }}
         />
       )}
 
-      {/* 4. Background Music Ducked to ~12% with Smooth Intro/Outro Fades */}
+      {/* 5. Background Music Ducked to ~12% with Smooth Intro/Outro Fades */}
       {bgmPath && (
         <Audio
           src={staticFile(bgmPath)}
@@ -140,7 +168,7 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = ({
         />
       )}
 
-      {/* 5. Per-Scene Narration (100% Volume) & Scene-Start SFX */}
+      {/* 6. Per-Scene Narration (100% Volume) & Scene-Start SFX */}
       {scenes.map((scene) => (
         <React.Fragment key={`${scene.id}-audio`}>
           {scene.narrationPath && scene.narrationDurationFrames > 0 && (
