@@ -48,12 +48,14 @@ export function resolveAnimPreset(
   animPreset?: AnimPresetType | string | null,
   motion?: MotionType | string | null,
   sfx?: string | null,
-  sceneIndex = 0
+  sceneIndex = 0,
+  cameraAngle?: string | null
 ): AnimPresetType {
   return resolveShotDirectorPreset({
     animPreset,
     motion,
     sfx,
+    cameraAngle,
     sceneIndex,
   });
 }
@@ -114,7 +116,8 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     scene.animPreset,
     scene.motion,
     scene.sfx ?? scene.sfxPath,
-    scene.index
+    scene.index,
+    scene.cameraAngle
   );
 
   const lateralBias = scene.index % 2 === 0 ? 1 : -1;
@@ -201,19 +204,31 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
   let originYPct = 42;
   let vignetteEdgeAlpha = 0.38;
 
+  const normalizedCameraAngle = String(scene.cameraAngle || '')
+    .trim()
+    .toLowerCase();
+  const normalizedSceneMotion = String(scene.motion || '')
+    .trim()
+    .toLowerCase();
+  const isWhipZoomAngle = /\b(whip|crash)[\s-]*zoom\b/.test(
+    normalizedCameraAngle
+  );
+
   switch (activePreset) {
     case 'impact-slam': {
-      // Fast 1.18x -> 1.02x spring punch-in with micro camera shake on frame 0–10
+      // Whip-Zoom / Impact-Slam:
+      // - Explicit WHIP ZOOM + zoom-in snaps rapidly INTO the subject (1.00x -> 1.16x in ~7 frames)
+      // - Classic impact-slam snaps DOWN onto frame (1.18x -> 1.02x in ~8 frames) with micro camera shake
       originXPct = 50;
-      originYPct = 40;
+      originYPct = isWhipZoomAngle ? 38.5 : 40;
 
       const slamSpring = spring({
         frame: localFrame,
         fps,
         config: {
-          damping: 12.5,
-          stiffness: 360,
-          mass: 0.44,
+          damping: isWhipZoomAngle ? 13 : 12.5,
+          stiffness: isWhipZoomAngle ? 380 : 360,
+          mass: isWhipZoomAngle ? 0.4 : 0.44,
         },
       });
 
@@ -225,7 +240,11 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
             })
           : 0;
 
-      targetScale = interpolate(slamSpring, [0, 1], [1.18, 1.02]) + aliveCreep;
+      const slamRange: [number, number] =
+        isWhipZoomAngle && normalizedSceneMotion === 'zoom-in'
+          ? [1.0, 1.16]
+          : [1.18, 1.02];
+      targetScale = interpolate(slamSpring, [0, 1], slamRange) + aliveCreep;
 
       const shakeDecay =
         localFrame <= 10
@@ -370,9 +389,13 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
     }
 
     case 'dramatic-zoom': {
-      // Smooth accelerating push-in (1.0x -> 1.16x) with slight 1.5deg Dutch tilt
-      originXPct = 50 + lateralBias * 1.8;
-      originYPct = 38.5;
+      // Intentional 2.5D Push-In (1.00x -> 1.16x) or Pull-Out Reveal (1.15x -> 1.01x)
+      // Keeps horizon level (~0.22deg organic breath) so strong tilt is reserved for DUTCH TILT ANGLE.
+      const isPullOut =
+        normalizedSceneMotion === 'zoom-out' ||
+        /\bpull[\s-]*out\b/.test(normalizedCameraAngle);
+      originXPct = 50 + lateralBias * 1.5;
+      originYPct = isPullOut ? 41 : 38.5;
 
       const accelProgress = interpolate(
         localFrame,
@@ -381,25 +404,54 @@ export const SceneVisual: React.FC<SceneVisualProps> = ({
         {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
-          easing: ACCEL_PUSH_BEZIER,
+          easing: isPullOut
+            ? Easing.bezier(0.22, 0.61, 0.36, 1.0)
+            : ACCEL_PUSH_BEZIER,
         }
       );
 
-      targetScale = interpolate(accelProgress, [0, 1], [1.0, 1.16]);
-      const dutchTiltDeg = interpolate(
-        accelProgress,
-        [0, 0.35, 1],
-        [0.45, 1.2, 1.5],
-        {
-          extrapolateLeft: 'clamp',
-          extrapolateRight: 'clamp',
-        }
-      );
-      rotateZDeg = dutchTiltDeg * lateralBias;
-      translateY = interpolate(accelProgress, [0, 1], [0, -14]);
+      targetScale = isPullOut
+        ? interpolate(accelProgress, [0, 1], [1.15, 1.01])
+        : interpolate(accelProgress, [0, 1], [1.0, 1.16]);
+      rotateZDeg = Math.sin(localFrame * 0.12 + phase) * 0.22 * lateralBias;
+      translateY = isPullOut
+        ? interpolate(accelProgress, [0, 1], [-10, 0])
+        : interpolate(accelProgress, [0, 1], [0, -14]);
       vignetteEdgeAlpha =
-        0.4 + 0.16 * (0.5 + 0.5 * Math.sin(localFrame / 5.5));
+        0.4 + 0.14 * (0.5 + 0.5 * Math.sin(localFrame / 5.5));
       break;
+    }
+  }
+
+  // Shot-Director 2.5D Intentional Framing Modifiers (Dutch tilt, Macro/ECU, Whip-Zoom, Low-Angle)
+  if (normalizedCameraAngle) {
+    if (/\bdutch\b/.test(normalizedCameraAngle)) {
+      // Held canted horizon (2.4deg-2.7deg) for psychological unease/conflict (not a spinning barrel roll)
+      const dutchTarget =
+        (2.45 + 0.22 * Math.sin(localFrame * 0.14 + phase)) * lateralBias;
+      if (Math.abs(rotateZDeg) < Math.abs(dutchTarget)) {
+        rotateZDeg = dutchTarget;
+      }
+      vignetteEdgeAlpha = Math.max(vignetteEdgeAlpha, 0.45);
+    }
+
+    if (/\b(macro|extreme\s+close|ecu)\b/.test(normalizedCameraAngle)) {
+      const isStrictMacro = /\bmacro\b/.test(normalizedCameraAngle);
+      originYPct = Math.min(originYPct, isStrictMacro ? 36.0 : 36.5);
+      targetScale *= isStrictMacro ? 1.055 : 1.035;
+      vignetteEdgeAlpha = Math.max(vignetteEdgeAlpha, 0.44);
+    } else if (/\blow[\s-]*angle\b/.test(normalizedCameraAngle)) {
+      originYPct = Math.max(originYPct, 47);
+      translateY -= 6;
+    }
+
+    if (isWhipZoomAngle && activePreset !== 'impact-slam' && localFrame < 9) {
+      const whipZoomSnap = spring({
+        frame: localFrame,
+        fps,
+        config: {damping: 12, stiffness: 360, mass: 0.42},
+      });
+      targetScale *= interpolate(whipZoomSnap, [0, 1], [1.14, 1.0]);
     }
   }
 

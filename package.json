@@ -5,6 +5,7 @@
   "description": "Lightweight automated 2D animation video rendering pipeline for GitHub Actions + Remotion + Edge TTS + Telegram delivery",
   "scripts": {
     "render:batch": "node scripts/build-batch.mjs",
+    "qa": "node scripts/qa-verify.mjs",
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -1,4 +1,4 @@
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,6 +11,9 @@ import {ensureBrowser, renderMedia, selectComposition} from '@remotion/renderer'
  * @typedef {'sweat-drops' | 'anger-vein' | 'shock-marks' | 'speed-lines' | 'money-burst' | 'heart-break' | 'none'} VectorEffectType
  * @typedef {'hybrid-video' | 'static-image' | 'procedural-stickman'} SceneRenderMode
  * @typedef {{ text: string; startFrame: number; endFrame: number }} CaptionCue
+ * @typedef {{ word: string; startMs: number; endMs: number; startFrame: number; endFrame: number }} WordTimingCue
+ * @typedef {{ word: string; startMs: number; endMs: number; durationMs?: number }} RawWordBoundary
+ * @typedef {{ boundarySource: string; firstWordStartMs: number; lastWordEndMs: number; words: RawWordBoundary[] }} WordBoundaryPayload
  * @typedef {{ cmd: string; prefixArgs: string[] }} TtsRunner
  * @typedef {{ id: string; dir: string }} EpisodeFolder
  */
@@ -18,6 +21,7 @@ import {ensureBrowser, renderMedia, selectComposition} from '@remotion/renderer'
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
+const EDGE_TTS_SYNTH_SCRIPT = path.join(__dirname, 'edge_tts_synth.py');
 
 const EPISODES_DIR = path.join(ROOT_DIR, 'episodes');
 const ASSETS_BGM_DIR = path.join(ROOT_DIR, 'assets', 'bgm');
@@ -31,6 +35,11 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const DEFAULT_VOICE = 'en-US-AndrewNeural';
 const DEFAULT_BGM_VOLUME = 0.12;
+const DEFAULT_EXPLICIT_SFX_VOLUME = 0.38; // Clean -8.4 dB headroom below 1.0x voice narration
+const DEFAULT_TRANSITION_SFX_VOLUME = 0.24; // Subtle -12.4 dB transition whoosh under speech
+const TARGET_INTEGRATED_LUFS = -14;
+const TARGET_TRUE_PEAK_DB = -1.0;
+const TARGET_LRA_LU = 11;
 const DEFAULT_TRANSITION_FRAMES = 6; // 0.20s fast 6-frame whip-pan cut at 30fps
 const LEAD_IN_FRAMES = 4; // 0.13s lead-in before narration starts
 const PAUSE_AFTER_FRAMES = 8; // 0.27s tight viral Shorts pause after scene narration
@@ -243,6 +252,40 @@ function ensureFallbackAudioAssets() {
 }
 
 /**
+ * Detect Python interpreter with `edge_tts` installed so `scripts/edge_tts_synth.py`
+ * can stream exact millisecond `WordBoundary` JSON timestamps alongside MP3 audio.
+ * @returns {TtsRunner | null}
+ */
+function resolveEdgeTtsPythonRunner() {
+  if (!fs.existsSync(EDGE_TTS_SYNTH_SCRIPT)) {
+    return null;
+  }
+
+  /** @type {TtsRunner[]} */
+  const candidates = [
+    {cmd: 'python3', prefixArgs: []},
+    {cmd: 'python', prefixArgs: []},
+    {cmd: 'py', prefixArgs: ['-3.12']},
+    {cmd: 'py', prefixArgs: ['-3']},
+  ];
+
+  for (const candidate of candidates) {
+    try {
+      execFileSync(
+        candidate.cmd,
+        [...candidate.prefixArgs, '-c', 'import edge_tts'],
+        {stdio: 'pipe'}
+      );
+      return candidate;
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return null;
+}
+
+/**
  * Detect working edge-tts command (`edge-tts` CLI or `python3 -m edge_tts`).
  * @returns {TtsRunner | null}
  */
@@ -252,6 +295,8 @@ function resolveEdgeTtsRunner() {
     {cmd: 'edge-tts', prefixArgs: []},
     {cmd: 'python3', prefixArgs: ['-m', 'edge_tts']},
     {cmd: 'python', prefixArgs: ['-m', 'edge_tts']},
+    {cmd: 'py', prefixArgs: ['-3.12', '-m', 'edge_tts']},
+    {cmd: 'py', prefixArgs: ['-3', '-m', 'edge_tts']},
   ];
 
   for (const candidate of candidates) {
@@ -278,6 +323,8 @@ function resolveGttsRunner() {
     {cmd: 'gtts-cli', prefixArgs: []},
     {cmd: 'python3', prefixArgs: ['-m', 'gtts.cli']},
     {cmd: 'python', prefixArgs: ['-m', 'gtts.cli']},
+    {cmd: 'py', prefixArgs: ['-3.12', '-m', 'gtts.cli']},
+    {cmd: 'py', prefixArgs: ['-3', '-m', 'gtts.cli']},
   ];
 
   for (const candidate of candidates) {
@@ -372,12 +419,14 @@ function buildGenderVoiceRotation(rawVoice, gender) {
 }
 
 /**
- * Generate per-scene narration MP3 and SRT subtitles via edge-tts with:
+ * Generate per-scene narration MP3, millisecond WordBoundary JSON, and SRT subtitles via edge-tts with:
+ * - Exact millisecond `WordBoundary` extraction via `scripts/edge_tts_synth.py` (when Python `edge_tts` is present)
  * - Polite 800ms pacing between consecutive scene TTS requests
  * - 5 retries with exponential backoff (2000ms, 4000ms, 7000ms, 11000ms)
  * - Gender-aware US Neural voice rotation across retries
  * - Automatic gtts-cli fallback (with male FFmpeg pitch-lowering filter for male voices)
  * @param {{
+ *   pyEdgeRunner: TtsRunner | null;
  *   runner: TtsRunner | null;
  *   gttsRunner: TtsRunner | null;
  *   voice: string;
@@ -387,9 +436,11 @@ function buildGenderVoiceRotation(rawVoice, gender) {
  *   text: string;
  *   mp3Path: string;
  *   srtPath: string;
+ *   wordsJsonPath: string;
  * }} opts
  */
 async function synthesizeSceneSpeech({
+  pyEdgeRunner,
   runner,
   gttsRunner,
   voice,
@@ -399,6 +450,7 @@ async function synthesizeSceneSpeech({
   text,
   mp3Path,
   srtPath,
+  wordsJsonPath,
 }) {
   // Polite 800ms delay between consecutive scene TTS requests to prevent IP rate-limiting
   if (hasIssuedTtsRequest) {
@@ -418,7 +470,7 @@ async function synthesizeSceneSpeech({
   /** @type {any} */
   let lastEdgeError = null;
 
-  if (runner) {
+  if (pyEdgeRunner || runner) {
     for (let attempt = 1; attempt <= EDGE_TTS_MAX_ATTEMPTS; attempt++) {
       const attemptVoice =
         voiceRotation[(attempt - 1) % voiceRotation.length] || requestedVoice;
@@ -426,14 +478,30 @@ async function synthesizeSceneSpeech({
       // Remove any partial 0-byte artifacts left by a dropped 1006 WebSocket
       fs.rmSync(mp3Path, {force: true});
       fs.rmSync(srtPath, {force: true});
+      fs.rmSync(wordsJsonPath, {force: true});
 
-      const args = [
-        ...runner.prefixArgs,
-        `--voice=${attemptVoice}`,
-        `--text=${cleanText}`,
-        `--write-media=${mp3Path}`,
-        `--write-subtitles=${srtPath}`,
-      ];
+      const activeRunner = pyEdgeRunner ?? runner;
+      if (!activeRunner) {
+        break;
+      }
+
+      const args = pyEdgeRunner
+        ? [
+            ...pyEdgeRunner.prefixArgs,
+            EDGE_TTS_SYNTH_SCRIPT,
+            `--voice=${attemptVoice}`,
+            `--text=${cleanText}`,
+            `--write-media=${mp3Path}`,
+            `--write-subtitles=${srtPath}`,
+            `--write-words-json=${wordsJsonPath}`,
+          ]
+        : [
+            ...activeRunner.prefixArgs,
+            `--voice=${attemptVoice}`,
+            `--text=${cleanText}`,
+            `--write-media=${mp3Path}`,
+            `--write-subtitles=${srtPath}`,
+          ];
       if (rate) {
         args.push(`--rate=${rate}`);
       }
@@ -442,7 +510,7 @@ async function synthesizeSceneSpeech({
       }
 
       try {
-        execFileSync(runner.cmd, args, {
+        execFileSync(activeRunner.cmd, args, {
           stdio: ['ignore', 'pipe', 'pipe'],
         });
         if (fileExistsNonEmpty(mp3Path)) {
@@ -507,6 +575,7 @@ async function synthesizeSceneSpeech({
 
   fs.rmSync(mp3Path, {force: true});
   fs.rmSync(srtPath, {force: true});
+  fs.rmSync(wordsJsonPath, {force: true});
 
   const gttsOutputPath =
     gender === 'male' ? `${mp3Path}.gtts-raw.mp3` : mp3Path;
@@ -708,6 +777,350 @@ function parseSubtitleEntries(rawContent) {
   }
 
   return entries;
+}
+
+/**
+ * Parse millisecond `WordBoundary` JSON generated by `scripts/edge_tts_synth.py`.
+ * @param {string} rawContent
+ * @returns {WordBoundaryPayload | null}
+ */
+function parseWordBoundaryJson(rawContent) {
+  if (!rawContent || !rawContent.trim()) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(rawContent);
+    if (!parsed || !Array.isArray(parsed.words) || parsed.words.length === 0) {
+      return null;
+    }
+    /** @type {RawWordBoundary[]} */
+    const words = parsed.words
+      .filter(
+        (/** @type {any} */ w) =>
+          w &&
+          typeof w.word === 'string' &&
+          w.word.trim().length > 0 &&
+          Number.isFinite(Number(w.startMs)) &&
+          Number.isFinite(Number(w.endMs))
+      )
+      .map((/** @type {any} */ w) => ({
+        word: String(w.word).trim(),
+        startMs: Math.max(0, Number(w.startMs)),
+        endMs: Math.max(Number(w.startMs) + 20, Number(w.endMs)),
+        durationMs: Number.isFinite(Number(w.durationMs))
+          ? Number(w.durationMs)
+          : Math.max(20, Number(w.endMs) - Number(w.startMs)),
+      }));
+    if (words.length === 0) {
+      return null;
+    }
+    const firstWordStartMs = Number.isFinite(Number(parsed.firstWordStartMs))
+      ? Number(parsed.firstWordStartMs)
+      : words[0].startMs;
+    const lastWordEndMs = Number.isFinite(Number(parsed.lastWordEndMs))
+      ? Number(parsed.lastWordEndMs)
+      : words[words.length - 1].endMs;
+    return {
+      boundarySource:
+        typeof parsed.boundarySource === 'string'
+          ? parsed.boundarySource
+          : 'WordBoundary',
+      firstWordStartMs,
+      lastWordEndMs,
+      words,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Align display caption tokens (preserving punctuation, numbers, and hyphens)
+ * onto exact millisecond `WordBoundary` timestamps so every word pop lands on
+ * its exact spoken syllable at 30fps.
+ * @param {{
+ *   captionText: string;
+ *   hasCustomCaptionOverride: boolean;
+ *   wordBoundaryData: WordBoundaryPayload | null;
+ *   narrationStartFrame: number;
+ *   narrationDurationFrames: number;
+ * }} opts
+ * @returns {WordTimingCue[]}
+ */
+function buildSceneWordTimings({
+  captionText,
+  hasCustomCaptionOverride,
+  wordBoundaryData,
+  narrationStartFrame,
+  narrationDurationFrames,
+}) {
+  const cleanCaption = captionText.replace(/\s+/g, ' ').trim();
+  if (
+    !cleanCaption ||
+    narrationDurationFrames <= 0 ||
+    !wordBoundaryData ||
+    wordBoundaryData.words.length === 0
+  ) {
+    return [];
+  }
+
+  const displayWords = cleanCaption.split(' ').filter(Boolean);
+  if (displayWords.length === 0) {
+    return [];
+  }
+
+  const rawWords = wordBoundaryData.words;
+  const maxSceneDurationMs = (narrationDurationFrames / FPS) * 1000;
+  const maxSceneEndFrame = narrationStartFrame + narrationDurationFrames + 2;
+
+  /** @param {string} s */
+  const stem = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const dispStems = displayWords.map(stem);
+  const rawStems = rawWords.map((w) => stem(w.word));
+
+  if (hasCustomCaptionOverride) {
+    const rawStemBag = new Set(rawStems.filter(Boolean));
+    const nonEmptyDisp = dispStems.filter(Boolean);
+    const matchedCount = nonEmptyDisp.filter((st) => rawStemBag.has(st)).length;
+    if (
+      nonEmptyDisp.length === 0 ||
+      matchedCount / nonEmptyDisp.length < 0.6
+    ) {
+      return [];
+    }
+  }
+
+  /** @type {number[]} */
+  const anchorStartMap = new Array(displayWords.length).fill(-1);
+  /** @type {number[]} */
+  const anchorEndMap = new Array(displayWords.length).fill(-1);
+  let rCursor = 0;
+
+  for (let dIdx = 0; dIdx < displayWords.length; dIdx++) {
+    const target = dispStems[dIdx];
+    if (!target) {
+      continue;
+    }
+    const maxLookahead = Math.min(rawStems.length - 1, rCursor + 6);
+    for (let k = rCursor; k <= maxLookahead; k++) {
+      if (!rawStems[k]) {
+        continue;
+      }
+      // Guard against jumping past an identical short word intended for the current slot
+      if (
+        k > rCursor &&
+        dIdx + 1 < displayWords.length &&
+        dispStems[dIdx + 1] === rawStems[rCursor]
+      ) {
+        continue;
+      }
+
+      if (rawStems[k] === target) {
+        anchorStartMap[dIdx] = k;
+        anchorEndMap[dIdx] = k;
+        rCursor = k + 1;
+        break;
+      }
+
+      // Match hyphenated, possessive, or compound display tokens split across 2-3 WordBoundary events
+      // (e.g. "dead-center" -> "dead" + "center", "Greg's" -> "Greg" + "s")
+      let compound = rawStems[k];
+      let matchedCompoundEnd = -1;
+      const maxSpanEnd = Math.min(rawStems.length - 1, k + 2);
+      for (let m = k + 1; m <= maxSpanEnd; m++) {
+        compound += rawStems[m];
+        if (compound === target) {
+          matchedCompoundEnd = m;
+          break;
+        }
+        if (compound.length > target.length) {
+          break;
+        }
+      }
+      if (matchedCompoundEnd !== -1) {
+        anchorStartMap[dIdx] = k;
+        anchorEndMap[dIdx] = matchedCompoundEnd;
+        rCursor = matchedCompoundEnd + 1;
+        break;
+      }
+    }
+  }
+
+  /** @type {Array<{ startMs: number; endMs: number }>} */
+  const resolvedSpans = new Array(displayWords.length);
+
+  for (let dIdx = 0; dIdx < displayWords.length; dIdx++) {
+    const anchoredRawStart = anchorStartMap[dIdx];
+    if (anchoredRawStart !== -1) {
+      let endRaw = Math.max(anchoredRawStart, anchorEndMap[dIdx]);
+      const nextAnchored =
+        dIdx + 1 < displayWords.length
+          ? anchorStartMap[dIdx + 1]
+          : rawWords.length;
+      if (nextAnchored > endRaw + 1) {
+        const joinedRaw = rawStems
+          .slice(anchoredRawStart, nextAnchored)
+          .join('');
+        if (joinedRaw === dispStems[dIdx] || dIdx === displayWords.length - 1) {
+          endRaw = nextAnchored - 1;
+        }
+      }
+      resolvedSpans[dIdx] = {
+        startMs: rawWords[anchoredRawStart].startMs,
+        endMs: rawWords[endRaw].endMs,
+      };
+    }
+  }
+
+  // Fill any unanchored display word spans (numbers like "2014" -> "twenty fourteen", symbols)
+  let dIdx = 0;
+  while (dIdx < displayWords.length) {
+    if (resolvedSpans[dIdx]) {
+      dIdx++;
+      continue;
+    }
+    const gapStart = dIdx;
+    while (dIdx < displayWords.length && !resolvedSpans[dIdx]) {
+      dIdx++;
+    }
+    const gapEnd = dIdx - 1;
+
+    const prevRawIdx = gapStart > 0 ? anchorEndMap[gapStart - 1] : -1;
+    const nextRawIdx =
+      gapEnd + 1 < displayWords.length
+        ? anchorStartMap[gapEnd + 1]
+        : rawWords.length;
+
+    let spanStartMs;
+    let spanEndMs;
+
+    if (prevRawIdx + 1 <= nextRawIdx - 1 && prevRawIdx + 1 < rawWords.length) {
+      spanStartMs = rawWords[prevRawIdx + 1].startMs;
+      spanEndMs =
+        rawWords[Math.min(rawWords.length - 1, nextRawIdx - 1)].endMs;
+    } else {
+      const leftEndMs =
+        gapStart > 0 && resolvedSpans[gapStart - 1]
+          ? resolvedSpans[gapStart - 1].endMs
+          : 0;
+      const rightStartMs =
+        gapEnd + 1 < displayWords.length && resolvedSpans[gapEnd + 1]
+          ? resolvedSpans[gapEnd + 1].startMs
+          : Math.max(leftEndMs + 120, wordBoundaryData.lastWordEndMs || maxSceneDurationMs);
+      spanStartMs = leftEndMs;
+      spanEndMs = Math.max(spanStartMs + (gapEnd - gapStart + 1) * 60, rightStartMs);
+    }
+
+    const sliceWords = displayWords.slice(gapStart, gapEnd + 1);
+    const weights = sliceWords.map(
+      (w) => Math.max(2, stem(w).length) + (/[.?!,:;—]$/.test(w) ? 1.5 : 0)
+    );
+    const totalWeight = weights.reduce((acc, w) => acc + w, 0) || 1;
+    const totalSpanMs = Math.max(40 * sliceWords.length, spanEndMs - spanStartMs);
+
+    let cursorMs = spanStartMs;
+    for (let g = 0; g < sliceWords.length; g++) {
+      const partMs = totalSpanMs * (weights[g] / totalWeight);
+      resolvedSpans[gapStart + g] = {
+        startMs: cursorMs,
+        endMs: cursorMs + partMs,
+      };
+      cursorMs += partMs;
+    }
+  }
+
+  /** @type {WordTimingCue[]} */
+  const cues = displayWords.map((word, idx) => {
+    const span = resolvedSpans[idx] || {startMs: 0, endMs: 100};
+    const startFrame = Math.min(
+      maxSceneEndFrame - 1,
+      narrationStartFrame + Math.max(0, Math.round((span.startMs / 1000) * FPS))
+    );
+    const endFrame = Math.min(
+      maxSceneEndFrame,
+      Math.max(
+        startFrame + 1,
+        narrationStartFrame + Math.ceil((span.endMs / 1000) * FPS)
+      )
+    );
+    return {
+      word,
+      startMs: Number(span.startMs.toFixed(2)),
+      endMs: Number(span.endMs.toFixed(2)),
+      startFrame,
+      endFrame,
+    };
+  });
+
+  // Enforce strictly monotonic non-overlapping frame windows
+  for (let i = 0; i < cues.length - 1; i++) {
+    if (cues[i + 1].startFrame <= cues[i].startFrame) {
+      cues[i + 1].startFrame = Math.min(
+        maxSceneEndFrame - 1,
+        cues[i].startFrame + 1
+      );
+    }
+    if (cues[i].endFrame > cues[i + 1].startFrame) {
+      cues[i].endFrame = cues[i + 1].startFrame;
+    }
+    cues[i].endFrame = Math.max(cues[i].startFrame + 1, cues[i].endFrame);
+    cues[i + 1].endFrame = Math.max(
+      cues[i + 1].startFrame + 1,
+      cues[i + 1].endFrame
+    );
+  }
+
+  return cues;
+}
+
+/**
+ * Group per-word `WordTimingCue[]` into 3-to-4-word `CaptionCue[]` chunks.
+ * @param {WordTimingCue[]} wordTimings
+ * @param {number} maxSceneEndFrame
+ * @returns {CaptionCue[]}
+ */
+function buildCaptionsFromWordTimings(wordTimings, maxSceneEndFrame) {
+  if (!wordTimings || wordTimings.length === 0) {
+    return [];
+  }
+  /** @type {CaptionCue[]} */
+  const cues = [];
+  let idx = 0;
+  while (idx < wordTimings.length) {
+    const remaining = wordTimings.length - idx;
+    let take = 4;
+    if (remaining <= 4) {
+      take = remaining;
+    } else if (remaining === 5 || remaining === 6) {
+      take = 3;
+    } else {
+      const third = wordTimings[idx + 2]?.word ?? '';
+      const chars =
+        wordTimings[idx].word.length +
+        wordTimings[idx + 1].word.length +
+        third.length +
+        (wordTimings[idx + 3]?.word.length ?? 0) +
+        3;
+      if (/[.?!,:;—]$/.test(third) || chars > 24) {
+        take = 3;
+      }
+    }
+    const slice = wordTimings.slice(idx, idx + take);
+    idx += take;
+    const startFrame = slice[0].startFrame;
+    const nextStart =
+      idx < wordTimings.length ? wordTimings[idx].startFrame : maxSceneEndFrame;
+    const endFrame = Math.min(
+      nextStart,
+      Math.max(startFrame + 2, slice[slice.length - 1].endFrame + 2)
+    );
+    cues.push({
+      text: slice.map((w) => w.word).join(' '),
+      startFrame,
+      endFrame,
+    });
+  }
+  return cues;
 }
 
 /**
@@ -1186,6 +1599,7 @@ function copyDirectoryFiles(srcDir, destDir) {
 /**
  * @param {{
  *   episode: EpisodeFolder;
+ *   pyEdgeRunner: TtsRunner | null;
  *   ttsRunner: TtsRunner | null;
  *   gttsRunner: TtsRunner | null;
  *   availableBgmFiles: Set<string>;
@@ -1194,6 +1608,7 @@ function copyDirectoryFiles(srcDir, destDir) {
  */
 async function prepareEpisode({
   episode,
+  pyEdgeRunner,
   ttsRunner,
   gttsRunner,
   availableBgmFiles,
@@ -1313,6 +1728,8 @@ async function prepareEpisode({
       typeof scene.flowImagePrompt === 'string'
         ? scene.flowImagePrompt.trim()
         : '';
+    const cameraAngle =
+      typeof scene.cameraAngle === 'string' ? scene.cameraAngle.trim() : '';
 
     // 1. Resolve & stage <NN>.mp4 / <NN>.png into Remotion public/ (or procedural-stickman mode)
     const {imageFile, videoFile, videoDurationFrames, renderMode} =
@@ -1326,7 +1743,7 @@ async function prepareEpisode({
       );
     const imagePath = imageFile ?? '';
 
-    // 2. Narration TTS + exact ffprobe duration
+    // 2. Narration TTS + exact ffprobe duration + millisecond WordBoundary JSON
     const rawNarration = scene.text ?? scene.narration ?? scene.script ?? '';
     const narrationText = String(rawNarration).replace(/\s+/g, ' ').trim();
 
@@ -1334,14 +1751,22 @@ async function prepareEpisode({
     let narrationPath = null;
     let narrationDurationFrames = 0;
     let srtContent = '';
+    /** @type {WordBoundaryPayload | null} */
+    let wordBoundaryData = null;
 
     if (narrationText.length > 0) {
       const mp3Name = `narration_${paddedIdx}.mp3`;
       const srtName = `narration_${paddedIdx}.srt`;
+      const wordsJsonName = `narration_${paddedIdx}.words.json`;
       const stagedMp3Path = path.join(stageEpDir, mp3Name);
       const stagedSrtPath = path.join(BUILD_DIR, `${episode.id}_${srtName}`);
+      const stagedWordsJsonPath = path.join(
+        BUILD_DIR,
+        `${episode.id}_${wordsJsonName}`
+      );
 
       await synthesizeSceneSpeech({
+        pyEdgeRunner,
         runner: ttsRunner,
         gttsRunner,
         voice:
@@ -1360,6 +1785,7 @@ async function prepareEpisode({
         text: narrationText,
         mp3Path: stagedMp3Path,
         srtPath: stagedSrtPath,
+        wordsJsonPath: stagedWordsJsonPath,
       });
 
       const exactSeconds = probeMediaDurationSeconds(stagedMp3Path);
@@ -1368,6 +1794,11 @@ async function prepareEpisode({
 
       if (fs.existsSync(stagedSrtPath)) {
         srtContent = fs.readFileSync(stagedSrtPath, 'utf8');
+      }
+      if (fs.existsSync(stagedWordsJsonPath)) {
+        wordBoundaryData = parseWordBoundaryJson(
+          fs.readFileSync(stagedWordsJsonPath, 'utf8')
+        );
       }
 
       const assetTag =
@@ -1380,10 +1811,13 @@ async function prepareEpisode({
         (typeof scene.animPreset === 'string' && scene.animPreset.trim()) ||
         scene.motion ||
         'auto';
+      const syncTag = wordBoundaryData
+        ? `, sync: ${wordBoundaryData.boundarySource} (${wordBoundaryData.words.length}w)`
+        : '';
       console.log(
         `  - Scene ${paddedIdx} [${assetTag}]: ${exactSeconds.toFixed(
           2
-        )}s -> ${narrationDurationFrames} frames (${motionLabel})`
+        )}s -> ${narrationDurationFrames} frames (${motionLabel}${syncTag})`
       );
     } else {
       const silentSec =
@@ -1427,13 +1861,19 @@ async function prepareEpisode({
               .trim()
               .toLowerCase()
           : '';
-      if (i === 0 || explicitSfxKey.includes('vine-boom')) {
+      const normalizedAngle = cameraAngle.toLowerCase();
+      if (
+        i === 0 ||
+        explicitSfxKey.includes('vine-boom') ||
+        /\b(whip|crash)[\s-]*zoom\b/.test(normalizedAngle)
+      ) {
         animPreset = 'impact-slam';
       } else if (
         rawMotion === 'pan-left' ||
         rawMotion === 'pan-right' ||
         rawMotion === 'pan-up' ||
-        explicitSfxKey.includes('whoosh')
+        explicitSfxKey.includes('whoosh') ||
+        /\bwhip[\s-]*pan\b/.test(normalizedAngle)
       ) {
         animPreset = 'whip-pan';
       } else if (
@@ -1443,7 +1883,10 @@ async function prepareEpisode({
         animPreset = 'panic-shake';
       } else if (
         explicitSfxKey.includes('cash') ||
-        rawMotion === 'zoom-in'
+        rawMotion === 'zoom-in' ||
+        /\b(dutch|macro|extreme\s+close|ecu|push[\s-]*in|pull[\s-]*out)\b/.test(
+          normalizedAngle
+        )
       ) {
         animPreset = 'dramatic-zoom';
       } else {
@@ -1513,7 +1956,10 @@ async function prepareEpisode({
     }
 
     const {sfx, sfxPath} = resolveSceneSfx(scene, i, availableSfxFiles);
-    const defaultSfxVol = typeof scene.sfx === 'string' ? 0.48 : 0.35;
+    const defaultSfxVol =
+      typeof scene.sfx === 'string'
+        ? DEFAULT_EXPLICIT_SFX_VOLUME
+        : DEFAULT_TRANSITION_SFX_VOLUME;
     const sfxVolume =
       typeof scene.sfxVolume === 'number' && scene.sfxVolume >= 0
         ? scene.sfxVolume
@@ -1521,9 +1967,26 @@ async function prepareEpisode({
 
     const startFrame = timelineCursorFrame;
     const narrationStartFrame = startFrame + LEAD_IN_FRAMES;
+    // Deduct genuine trailing MP3 encoder silence reported by millisecond WordBoundary JSON
+    // (guarded so anomalous missing trailing boundaries >900ms early never trim speech).
+    const narrationTotalMs = (narrationDurationFrames / FPS) * 1000;
+    const builtInTrailingSilenceFrames =
+      wordBoundaryData &&
+      wordBoundaryData.lastWordEndMs > 0 &&
+      wordBoundaryData.lastWordEndMs >= narrationTotalMs - 900
+        ? Math.max(
+            0,
+            narrationDurationFrames -
+              Math.ceil(((wordBoundaryData.lastWordEndMs + 90) / 1000) * FPS)
+          )
+        : 0;
+    const effectivePauseAfterFrames = Math.max(
+      2,
+      PAUSE_AFTER_FRAMES - builtInTrailingSilenceFrames
+    );
     const sceneStrideFrames = Math.max(
       45,
-      LEAD_IN_FRAMES + narrationDurationFrames + PAUSE_AFTER_FRAMES
+      LEAD_IN_FRAMES + narrationDurationFrames + effectivePauseAfterFrames
     );
 
     const isLastScene = i === config.scenes.length - 1;
@@ -1542,15 +2005,30 @@ async function prepareEpisode({
         ? scene.caption
         : narrationText;
 
-    const captions =
+    const wordTimings =
       narrationPath && captionText
-        ? buildSceneCaptions({
+        ? buildSceneWordTimings({
             captionText,
             hasCustomCaptionOverride,
-            srtContent,
+            wordBoundaryData,
             narrationStartFrame,
             narrationDurationFrames,
           })
+        : [];
+
+    const maxSceneCaptionEndFrame =
+      narrationStartFrame + narrationDurationFrames + 2;
+    const captions =
+      narrationPath && captionText
+        ? wordTimings.length > 0
+          ? buildCaptionsFromWordTimings(wordTimings, maxSceneCaptionEndFrame)
+          : buildSceneCaptions({
+              captionText,
+              hasCustomCaptionOverride,
+              srtContent,
+              narrationStartFrame,
+              narrationDurationFrames,
+            })
         : [];
 
     preparedScenes.push({
@@ -1561,6 +2039,7 @@ async function prepareEpisode({
       narratorGender: sceneNarratorGender,
       characterAnchor: sceneCharacterAnchor,
       secondaryCharacterAnchor: sceneSecondaryCharacterAnchor,
+      cameraAngle: cameraAngle || undefined,
       flowImagePrompt,
       imageFile,
       imagePath,
@@ -1580,6 +2059,7 @@ async function prepareEpisode({
       narrationStartFrame,
       narrationDurationFrames,
       captions,
+      wordTimings,
     });
 
     timelineCursorFrame += sceneStrideFrames;
@@ -1602,6 +2082,174 @@ async function prepareEpisode({
     bgmVolume,
     scenes: preparedScenes,
   };
+}
+
+/**
+ * Broadcast-master a rendered Remotion MP4 via FFmpeg:
+ * - Preserves `H.264` (`yuv420p`) video via lossless stream-copy (`-c:v copy`) when already compliant
+ * - Two-pass linear EBU R128 loudness normalization to `-14.0 LUFS` (`-1.0 dBTP`, `LRA 11`)
+ * - Encodes clean `AAC` stereo audio (`192k`, `48000 Hz`)
+ * - Moves `moov` atom to head of file (`-movflags +faststart`) for instant Shorts/Telegram streaming
+ * @param {{
+ *   rawMp4Path: string;
+ *   finalMp4Path: string;
+ *   episodeId: string;
+ * }} opts
+ */
+function masterFinalMp4({rawMp4Path, finalMp4Path, episodeId}) {
+  const probeRaw = execFileSync(
+    'ffprobe',
+    [
+      '-v',
+      'error',
+      '-print_format',
+      'json',
+      '-show_streams',
+      rawMp4Path,
+    ],
+    {encoding: 'utf8'}
+  );
+  /** @type {{ streams?: Array<Record<string, any>> }} */
+  const parsedProbe = JSON.parse(probeRaw || '{}');
+  const streams = Array.isArray(parsedProbe.streams) ? parsedProbe.streams : [];
+  const videoStream = streams.find((s) => s.codec_type === 'video');
+  const audioStream = streams.find((s) => s.codec_type === 'audio');
+
+  const canStreamCopyVideo =
+    videoStream?.codec_name === 'h264' && videoStream?.pix_fmt === 'yuv420p';
+  const videoCodecArgs = canStreamCopyVideo
+    ? ['-c:v', 'copy']
+    : ['-c:v', 'libx264', '-crf', '23', '-preset', 'fast', '-pix_fmt', 'yuv420p'];
+
+  fs.rmSync(finalMp4Path, {force: true});
+
+  if (!audioStream) {
+    execFileSync(
+      'ffmpeg',
+      [
+        '-hide_banner',
+        '-y',
+        '-i',
+        rawMp4Path,
+        '-map',
+        '0:v:0',
+        ...videoCodecArgs,
+        '-movflags',
+        '+faststart',
+        finalMp4Path,
+      ],
+      {stdio: ['ignore', 'pipe', 'pipe']}
+    );
+    return;
+  }
+
+  // Pass 1: Measure exact integrated LUFS, true peak, LRA, and threshold
+  const measureFilter = `loudnorm=I=${TARGET_INTEGRATED_LUFS}:TP=${TARGET_TRUE_PEAK_DB}:LRA=${TARGET_LRA_LU}:print_format=json`;
+  const pass1 = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-nostats',
+      '-i',
+      rawMp4Path,
+      '-af',
+      measureFilter,
+      '-vn',
+      '-f',
+      'null',
+      '-',
+    ],
+    {encoding: 'utf8'}
+  );
+
+  const combinedLog = `${pass1.stdout || ''}\n${pass1.stderr || ''}`;
+  const jsonMatches = combinedLog.match(/\{[\s\S]*?"input_i"[\s\S]*?\}/g);
+  /** @type {Record<string, any> | null} */
+  let measured = null;
+  if (jsonMatches && jsonMatches.length > 0) {
+    try {
+      measured = JSON.parse(jsonMatches[jsonMatches.length - 1]);
+    } catch {
+      measured = null;
+    }
+  }
+
+  const inputLufs = measured ? Number.parseFloat(String(measured.input_i)) : NaN;
+  const inputTp = measured ? Number.parseFloat(String(measured.input_tp)) : NaN;
+  const inputLra = measured ? Number.parseFloat(String(measured.input_lra)) : NaN;
+  const inputThresh = measured
+    ? Number.parseFloat(String(measured.input_thresh))
+    : NaN;
+  const targetOffset = measured
+    ? Number.parseFloat(String(measured.target_offset))
+    : NaN;
+
+  const hasValidTwoPassMeasurement =
+    Number.isFinite(inputLufs) &&
+    Number.isFinite(inputTp) &&
+    Number.isFinite(inputLra) &&
+    Number.isFinite(inputThresh) &&
+    Number.isFinite(targetOffset);
+
+  const loudnormFilter = hasValidTwoPassMeasurement
+    ? [
+        `loudnorm=I=${TARGET_INTEGRATED_LUFS}`,
+        `TP=${TARGET_TRUE_PEAK_DB}`,
+        `LRA=${TARGET_LRA_LU}`,
+        `measured_I=${inputLufs.toFixed(2)}`,
+        `measured_TP=${inputTp.toFixed(2)}`,
+        `measured_LRA=${inputLra.toFixed(2)}`,
+        `measured_thresh=${inputThresh.toFixed(2)}`,
+        `offset=${targetOffset.toFixed(2)}`,
+        'linear=true',
+      ].join(':')
+    : `loudnorm=I=${TARGET_INTEGRATED_LUFS}:TP=${TARGET_TRUE_PEAK_DB}:LRA=${TARGET_LRA_LU}`;
+  // loudnorm upsamples internally to 192kHz for true-peak detection; resample explicitly back to 48kHz
+  const audioFilter = `${loudnormFilter},aresample=48000`;
+
+  console.log(
+    `  [master:${episodeId}] Normalizing audio (${
+      hasValidTwoPassMeasurement
+        ? `${inputLufs.toFixed(1)} LUFS -> ${TARGET_INTEGRATED_LUFS}.0 LUFS two-pass`
+        : `${TARGET_INTEGRATED_LUFS}.0 LUFS single-pass`
+    }, AAC 192k 48kHz, H.264 +faststart)...`
+  );
+
+  // Pass 2: Stream-copy H.264 video + apply -14 LUFS loudness normalization + AAC + +faststart
+  execFileSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-y',
+      '-i',
+      rawMp4Path,
+      '-map',
+      '0:v:0',
+      '-map',
+      '0:a:0',
+      ...videoCodecArgs,
+      '-af',
+      audioFilter,
+      '-c:a',
+      'aac',
+      '-b:a',
+      '192k',
+      '-ar',
+      '48000',
+      '-ac',
+      '2',
+      '-movflags',
+      '+faststart',
+      finalMp4Path,
+    ],
+    {stdio: ['ignore', 'pipe', 'pipe']}
+  );
+
+  if (!fileExistsNonEmpty(finalMp4Path)) {
+    throw new Error(
+      `FFmpeg broadcast mastering pass failed to produce ${finalMp4Path}`
+    );
+  }
 }
 
 /**
@@ -1636,9 +2284,10 @@ async function main() {
       .join(', ')}`
   );
 
+  const pyEdgeRunner = resolveEdgeTtsPythonRunner();
   const ttsRunner = resolveEdgeTtsRunner();
   const gttsRunner = resolveGttsRunner();
-  if (!ttsRunner && !gttsRunner) {
+  if (!pyEdgeRunner && !ttsRunner && !gttsRunner) {
     throw new Error(
       'Neither edge-tts nor gtts-cli is installed. Install with: pip install --upgrade edge-tts gTTS'
     );
@@ -1664,11 +2313,17 @@ async function main() {
   for (const episode of readyEpisodes) {
     const props = await prepareEpisode({
       episode,
+      pyEdgeRunner,
       ttsRunner,
       gttsRunner,
       availableBgmFiles,
       availableSfxFiles,
     });
+    fs.writeFileSync(
+      path.join(BUILD_DIR, `${props.episodeId}.prepared-props.json`),
+      `${JSON.stringify(props, null, 2)}\n`,
+      'utf8'
+    );
     preparedPayloads.push(props);
   }
 
@@ -1682,8 +2337,13 @@ async function main() {
     publicDir: PUBLIC_DIR,
   });
 
-  // 5. Render each episode at 1080x1920 (9:16) 30fps using H.264 (-crf 23 -preset fast)
+  // 5. Render each episode at 1080x1920 (9:16) 30fps using H.264 (-crf 23 -preset fast),
+  //    then broadcast-master via FFmpeg (-14 LUFS, AAC 192k 48kHz, -movflags +faststart)
   for (const episodeProps of preparedPayloads) {
+    const rawRenderLocation = path.join(
+      BUILD_DIR,
+      `${episodeProps.episodeId}.remotion-raw.mp4`
+    );
     const outputLocation = path.join(OUT_DIR, `${episodeProps.episodeId}.mp4`);
     console.log(
       `\n[render:${episodeProps.episodeId}] Rendering ${
@@ -1709,9 +2369,9 @@ async function main() {
       crf: 23,
       x264Preset: 'fast',
       pixelFormat: 'yuv420p',
-      audioBitrate: '160k',
+      audioBitrate: '192k',
       inputProps,
-      outputLocation,
+      outputLocation: rawRenderLocation,
       onProgress: ({progress}) => {
         const decile = Math.floor(progress * 10);
         if (decile > lastLoggedDecile) {
@@ -1724,6 +2384,16 @@ async function main() {
         }
       },
     });
+
+    try {
+      masterFinalMp4({
+        rawMp4Path: rawRenderLocation,
+        finalMp4Path: outputLocation,
+        episodeId: episodeProps.episodeId,
+      });
+    } finally {
+      fs.rmSync(rawRenderLocation, {force: true});
+    }
 
     const sizeMb = (
       fs.statSync(outputLocation).size /

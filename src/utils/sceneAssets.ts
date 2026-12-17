@@ -191,12 +191,14 @@ export function resolveShotDirectorPreset({
   animPreset,
   motion,
   sfx,
+  cameraAngle,
   sceneIndex = 0,
   previousPreset,
 }: {
   animPreset?: AnimPresetType | string | null;
   motion?: MotionType | string | null;
   sfx?: string | null;
+  cameraAngle?: string | null;
   sceneIndex?: number;
   previousPreset?: AnimPresetType | null;
 }): AnimPresetType {
@@ -222,16 +224,24 @@ export function resolveShotDirectorPreset({
     .replace(/\.mp3$/i, '')
     .trim()
     .toLowerCase();
+  const normalizedAngle = String(cameraAngle || '')
+    .trim()
+    .toLowerCase();
 
   let candidate: AnimPresetType;
 
-  if (sceneIndex === 0 || normalizedSfx.includes('vine-boom')) {
+  if (
+    sceneIndex === 0 ||
+    normalizedSfx.includes('vine-boom') ||
+    /\b(whip|crash)[\s-]*zoom\b/.test(normalizedAngle)
+  ) {
     candidate = 'impact-slam';
   } else if (
     normalizedMotion === 'pan-left' ||
     normalizedMotion === 'pan-right' ||
     normalizedMotion === 'pan-up' ||
-    normalizedSfx.includes('whoosh')
+    normalizedSfx.includes('whoosh') ||
+    /\bwhip[\s-]*pan\b/.test(normalizedAngle)
   ) {
     candidate = 'whip-pan';
   } else if (
@@ -241,7 +251,10 @@ export function resolveShotDirectorPreset({
     candidate = 'panic-shake';
   } else if (
     normalizedSfx.includes('cash') ||
-    normalizedMotion === 'zoom-in'
+    normalizedMotion === 'zoom-in' ||
+    /\b(dutch|macro|extreme\s+close|ecu|push[\s-]*in|pull[\s-]*out)\b/.test(
+      normalizedAngle
+    )
   ) {
     candidate = 'dramatic-zoom';
   } else {
@@ -276,6 +289,7 @@ export function normalizeEpisodeInputProps(
       animPreset: scene.animPreset,
       motion: scene.motion,
       sfx: scene.sfx ?? scene.sfxPath,
+      cameraAngle: scene.cameraAngle,
       sceneIndex: typeof scene.index === 'number' ? scene.index : idx,
       previousPreset: prevPreset,
     });

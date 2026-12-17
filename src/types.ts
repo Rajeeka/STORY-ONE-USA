@@ -33,6 +33,14 @@ export interface CaptionCue {
   endFrame: number;
 }
 
+export interface WordTimingCue {
+  word: string;
+  startMs: number;
+  endMs: number;
+  startFrame: number;
+  endFrame: number;
+}
+
 export interface PreparedScene {
   id: string;
   index: number;
@@ -41,6 +49,7 @@ export interface PreparedScene {
   narratorGender?: string;
   characterAnchor?: string;
   secondaryCharacterAnchor?: string;
+  cameraAngle?: string;
   flowImagePrompt?: string;
   imageFile?: string;
   imagePath: string;
@@ -60,6 +69,7 @@ export interface PreparedScene {
   narrationStartFrame: number;
   narrationDurationFrames: number;
   captions: CaptionCue[];
+  wordTimings?: WordTimingCue[];
 }
 
 export interface EpisodeInputProps {

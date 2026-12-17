@@ -141,7 +141,7 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = (rawProps) => {
         />
       )}
 
-      {/* 5. Background Music Ducked to ~12% with Smooth Intro/Outro Fades */}
+      {/* 5. Background Music Ducked Under Active Voice (~9.4% during speech, 12% on gaps) with Smooth Fades */}
       {bgmPath && (
         <Audio
           src={staticFile(bgmPath)}
@@ -163,7 +163,27 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = (rawProps) => {
                 extrapolateRight: 'clamp',
               }
             );
-            return safeBgmVolume * fadeIn * fadeOut;
+            let speechDuck = 1.0;
+            for (let sIdx = 0; sIdx < scenes.length; sIdx++) {
+              const sc = scenes[sIdx];
+              if (!sc.narrationPath || sc.narrationDurationFrames <= 0) {
+                continue;
+              }
+              const spStart = sc.narrationStartFrame;
+              const spEnd = spStart + sc.narrationDurationFrames;
+              if (f >= spStart - 4 && f <= spEnd + 4) {
+                const attack = interpolate(f, [spStart - 4, spStart + 2], [1, 0.78], {
+                  extrapolateLeft: 'clamp',
+                  extrapolateRight: 'clamp',
+                });
+                const release = interpolate(f, [spEnd - 2, spEnd + 4], [0.78, 1], {
+                  extrapolateLeft: 'clamp',
+                  extrapolateRight: 'clamp',
+                });
+                speechDuck = Math.min(speechDuck, Math.max(attack, release));
+              }
+            }
+            return safeBgmVolume * speechDuck * fadeIn * fadeOut;
           }}
         />
       )}
@@ -190,7 +210,33 @@ export const EpisodeComposition: React.FC<EpisodeInputProps> = (rawProps) => {
               )}
               layout="none"
             >
-              <Audio src={staticFile(scene.sfxPath)} volume={scene.sfxVolume} />
+              <Audio
+                src={staticFile(scene.sfxPath)}
+                volume={(localSfxFrame) => {
+                  const hasSpeech =
+                    Boolean(scene.narrationPath) &&
+                    scene.narrationDurationFrames > 0;
+                  if (!hasSpeech) {
+                    return scene.sfxVolume;
+                  }
+                  // Full transient punch on the visual cut (frames 0..4), then gentle 0.72x tail ducking
+                  // once spoken narration begins so long-tail SFX (vine-boom, cash) never mask speech.
+                  const speechOffset = Math.max(
+                    0,
+                    scene.narrationStartFrame - scene.startFrame
+                  );
+                  const tailDuck = interpolate(
+                    localSfxFrame,
+                    [speechOffset, speechOffset + 6],
+                    [1.0, 0.72],
+                    {
+                      extrapolateLeft: 'clamp',
+                      extrapolateRight: 'clamp',
+                    }
+                  );
+                  return scene.sfxVolume * tailDuck;
+                }}
+              />
             </Sequence>
           )}
         </React.Fragment>
