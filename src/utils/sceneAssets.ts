@@ -105,6 +105,14 @@ export function resolveSceneFlowAsset(
     }
   };
 
+  const toEpisodeScopedPath = (rawPath: string): string => {
+    const clean = normalizeSlash(rawPath);
+    if (!clean || clean.includes('/') || !cleanEpId) {
+      return clean;
+    }
+    return `episodes/${cleanEpId}/${clean}`;
+  };
+
   if (effectiveRawVideo) {
     pushUnique(videoCandidates, effectiveRawVideo);
     const base = effectiveRawVideo.split('/').pop() || '';
@@ -126,10 +134,19 @@ export function resolveSceneFlowAsset(
         return {kind: 'video', srcPath: matched, isExternalUrl: false};
       }
     }
-  } else if (effectiveRawVideo && scene.renderMode !== 'procedural-stickman') {
+  }
+
+  // Trust build-batch verified videoFile paths (`renderMode: 'hybrid-video'` or staged `episodes/<ep>/...`)
+  // even if window.remotion_staticFiles is unpopulated or out-of-sync in headless renderers.
+  const hasVerifiedStagedVideo =
+    Boolean(effectiveRawVideo) &&
+    (scene.renderMode === 'hybrid-video' ||
+      /^episodes\//i.test(normalizeSlash(effectiveRawVideo)) ||
+      !publicMap);
+  if (hasVerifiedStagedVideo && scene.renderMode !== 'procedural-stickman') {
     return {
       kind: 'video',
-      srcPath: normalizeSlash(effectiveRawVideo),
+      srcPath: toEpisodeScopedPath(effectiveRawVideo),
       isExternalUrl: false,
     };
   }
@@ -141,7 +158,7 @@ export function resolveSceneFlowAsset(
     }
   }
 
-  // Build prioritized .png image candidates (01.png - 18.png)
+  // Build prioritized Flow image candidates (01.png - 18.png + .jpg/.jpeg/.webp)
   const imageCandidates: string[] = [];
   for (const rawImg of rawImageCandidates) {
     if (/\.mp4$/i.test(rawImg)) {
@@ -153,12 +170,14 @@ export function resolveSceneFlowAsset(
       pushUnique(imageCandidates, `episodes/${cleanEpId}/${base}`);
     }
   }
-  if (cleanEpId) {
-    pushUnique(imageCandidates, `episodes/${cleanEpId}/${padded}.png`);
-    pushUnique(imageCandidates, `episodes/${cleanEpId}/${sceneNum}.png`);
+  for (const ext of ['png', 'jpg', 'jpeg', 'webp']) {
+    if (cleanEpId) {
+      pushUnique(imageCandidates, `episodes/${cleanEpId}/${padded}.${ext}`);
+      pushUnique(imageCandidates, `episodes/${cleanEpId}/${sceneNum}.${ext}`);
+    }
+    pushUnique(imageCandidates, `${padded}.${ext}`);
+    pushUnique(imageCandidates, `${sceneNum}.${ext}`);
   }
-  pushUnique(imageCandidates, `${padded}.png`);
-  pushUnique(imageCandidates, `${sceneNum}.png`);
 
   if (publicMap) {
     for (const candidate of imageCandidates) {
@@ -167,16 +186,61 @@ export function resolveSceneFlowAsset(
         return {kind: 'image', srcPath: matched, isExternalUrl: false};
       }
     }
-    return {kind: 'procedural-fallback'};
   }
 
   const firstLocalImg = rawImageCandidates.find((c) => !/\.mp4$/i.test(c));
-  if (firstLocalImg && scene.renderMode !== 'procedural-stickman') {
+  const hasVerifiedStagedImage =
+    Boolean(firstLocalImg) &&
+    (scene.renderMode === 'static-image' ||
+      scene.renderMode === 'hybrid-video' ||
+      /^episodes\//i.test(normalizeSlash(firstLocalImg!)) ||
+      !publicMap);
+  if (
+    firstLocalImg &&
+    hasVerifiedStagedImage &&
+    scene.renderMode !== 'procedural-stickman'
+  ) {
     return {
       kind: 'image',
-      srcPath: normalizeSlash(firstLocalImg),
+      srcPath: toEpisodeScopedPath(firstLocalImg),
       isExternalUrl: false,
     };
+  }
+
+  // Final guard when running inside Studio/Browser with a public/ manifest:
+  // If ANY Flow .png/.mp4 asset exists for this episode, reuse it rather than dropping to StickmanRig.
+  if (publicMap && cleanEpId) {
+    const epPrefix = `episodes/${cleanEpId.toLowerCase()}/`;
+    const epFlowImages: string[] = [];
+    const epFlowVideos: string[] = [];
+    for (const [lowerKey, actualPath] of publicMap.entries()) {
+      if (!lowerKey.startsWith(epPrefix)) {
+        continue;
+      }
+      if (/\.(png|jpe?g|webp)$/i.test(lowerKey)) {
+        epFlowImages.push(actualPath);
+      } else if (/\.mp4$/i.test(lowerKey)) {
+        epFlowVideos.push(actualPath);
+      }
+    }
+    if (epFlowImages.length > 0) {
+      epFlowImages.sort();
+      return {
+        kind: 'image',
+        srcPath:
+          epFlowImages[Math.min(sceneNum - 1, epFlowImages.length - 1)],
+        isExternalUrl: false,
+      };
+    }
+    if (epFlowVideos.length > 0) {
+      epFlowVideos.sort();
+      return {
+        kind: 'video',
+        srcPath:
+          epFlowVideos[Math.min(sceneNum - 1, epFlowVideos.length - 1)],
+        isExternalUrl: false,
+      };
+    }
   }
 
   return {kind: 'procedural-fallback'};
@@ -284,6 +348,23 @@ export function normalizeEpisodeInputProps(
   const scenes = Array.isArray(raw.scenes) ? raw.scenes : [];
   let prevPreset: AnimPresetType | null = null;
 
+  // Detect if ANY Flow .png/.mp4 asset is wired across the episode so no individual
+  // scene can ever fall back to the legacy SVG stickman puppet just because visualStyle === "stickman".
+  const firstEpisodeImage =
+    scenes
+      .map((s) => (s.imagePath || s.imageFile || '').trim())
+      .find((v) => Boolean(v) && !/\.mp4$/i.test(v)) || '';
+  const firstEpisodeVideo =
+    scenes
+      .map((s) => (s.videoFile || '').trim())
+      .find(Boolean) || '';
+  const episodeHasAnyFlowMedia = Boolean(
+    firstEpisodeImage || firstEpisodeVideo
+  );
+
+  let nearestPriorImage = firstEpisodeImage;
+  let nearestPriorVideo = firstEpisodeVideo;
+
   const normalizedScenes = scenes.map((scene, idx) => {
     const resolvedPreset = resolveShotDirectorPreset({
       animPreset: scene.animPreset,
@@ -295,20 +376,42 @@ export function normalizeEpisodeInputProps(
     });
     prevPreset = resolvedPreset;
 
-    const hasVideo = Boolean((scene.videoFile || '').trim());
-    const hasImage = Boolean((scene.imageFile || scene.imagePath || '').trim());
-    const inferredMode =
-      scene.renderMode === 'procedural-stickman' && !hasVideo && !hasImage
-        ? 'procedural-stickman'
-        : hasVideo
-        ? 'hybrid-video'
-        : hasImage
-        ? 'static-image'
-        : scene.renderMode ?? 'procedural-stickman';
+    let effectiveVideo = (scene.videoFile || '').trim();
+    let effectiveImage = (scene.imagePath || scene.imageFile || '').trim();
+    if (/\.mp4$/i.test(effectiveImage) && !effectiveVideo) {
+      effectiveVideo = effectiveImage;
+      effectiveImage = '';
+    }
+
+    if (effectiveImage) {
+      nearestPriorImage = effectiveImage;
+    }
+    if (effectiveVideo) {
+      nearestPriorVideo = effectiveVideo;
+    }
+
+    if (!effectiveVideo && !effectiveImage && episodeHasAnyFlowMedia) {
+      if (nearestPriorImage) {
+        effectiveImage = nearestPriorImage;
+      } else if (nearestPriorVideo) {
+        effectiveVideo = nearestPriorVideo;
+      }
+    }
+
+    const hasVideo = Boolean(effectiveVideo);
+    const hasImage = Boolean(effectiveImage);
+    const inferredMode = hasVideo
+      ? 'hybrid-video'
+      : hasImage
+      ? 'static-image'
+      : scene.renderMode ?? 'procedural-stickman';
 
     return {
       ...scene,
       index: typeof scene.index === 'number' ? scene.index : idx,
+      videoFile: effectiveVideo || scene.videoFile,
+      imageFile: effectiveImage || scene.imageFile,
+      imagePath: effectiveImage || scene.imagePath,
       renderMode: inferredMode,
       animPreset: resolvedPreset,
     };

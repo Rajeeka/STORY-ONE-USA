@@ -1282,7 +1282,8 @@ function buildSceneCaptions({
 
 /**
  * Scan `episodes/*` and return folders containing `episode.json` AND
- * (`01.png` OR `01.mp4` OR `visualStyle === "stickman"`).
+ * actual non-empty Flow scene media files (`*.png` or `*.mp4`, e.g. `01.png` or `01.mp4`).
+ * Never treat `visualStyle: "stickman"` alone as render-ready without media files.
  * @returns {EpisodeFolder[]}
  */
 function discoverReadyEpisodes() {
@@ -1317,36 +1318,37 @@ function discoverReadyEpisodes() {
 
     const epDir = path.join(EPISODES_DIR, folderName);
     const jsonPath = path.join(epDir, 'episode.json');
-    const hasJson = fs.existsSync(jsonPath);
-    const epFilesLower = new Set(
-      fs
-        .readdirSync(epDir, {withFileTypes: true})
-        .filter((d) => d.isFile())
-        .map((d) => d.name.toLowerCase())
-    );
+    const hasJson = fileExistsNonEmpty(jsonPath);
+
+    const nonEmptyMediaFiles = fs
+      .readdirSync(epDir, {withFileTypes: true})
+      .filter((d) => {
+        if (!d.isFile()) {
+          return false;
+        }
+        const lower = d.name.toLowerCase();
+        return (
+          (lower.endsWith('.png') || lower.endsWith('.mp4')) &&
+          fileExistsNonEmpty(path.join(epDir, d.name))
+        );
+      })
+      .map((d) => d.name.toLowerCase());
+
+    const epMediaSet = new Set(nonEmptyMediaFiles);
     const hasFirstPng =
-      epFilesLower.has('01.png') || epFilesLower.has('1.png');
+      epMediaSet.has('01.png') || epMediaSet.has('1.png');
     const hasFirstMp4 =
-      epFilesLower.has('01.mp4') || epFilesLower.has('1.mp4');
+      epMediaSet.has('01.mp4') || epMediaSet.has('1.mp4');
+    const hasSceneMedia =
+      hasFirstPng || hasFirstMp4 || nonEmptyMediaFiles.length > 0;
 
-    let isStickmanStyle = false;
-    if (hasJson) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-        isStickmanStyle =
-          typeof parsed?.visualStyle === 'string' &&
-          parsed.visualStyle.trim().toLowerCase() === 'stickman';
-      } catch {
-        isStickmanStyle = false;
-      }
-    }
-
-    if (hasJson && (hasFirstPng || hasFirstMp4 || isStickmanStyle)) {
+    if (hasJson && hasSceneMedia) {
       ready.push({id: folderName, dir: epDir});
     } else {
-      console.log(
-        `[scan] Skipping episodes/${folderName} (requires episode.json AND 01.png/01.mp4 or visualStyle: "stickman")`
-      );
+      const reason = !hasJson
+        ? 'missing episode.json'
+        : 'no non-empty scene media files (*.png or *.mp4) found';
+      console.log(`[scan] Skipping episodes/${folderName} (${reason})`);
     }
   }
 
@@ -1354,7 +1356,7 @@ function discoverReadyEpisodes() {
 }
 
 /**
- * Copy all `.png` and `.mp4` files from an episode directory into `public/episodes/<id>/`
+ * Copy all Flow scene image and video files from an episode directory into `public/episodes/<id>/`
  * so Remotion can load every image and animated clip cleanly via `staticFile()`.
  * @param {string} epDir
  * @param {string} stageEpDir
@@ -1366,7 +1368,14 @@ function stageAllEpisodeMediaFiles(epDir, stageEpDir) {
       continue;
     }
     const lower = entry.name.toLowerCase();
-    if (lower.endsWith('.png') || lower.endsWith('.mp4')) {
+    if (
+      (lower.endsWith('.png') ||
+        lower.endsWith('.mp4') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.webp')) &&
+      fileExistsNonEmpty(path.join(epDir, entry.name))
+    ) {
       fs.copyFileSync(
         path.join(epDir, entry.name),
         path.join(stageEpDir, entry.name)
@@ -1376,15 +1385,15 @@ function stageAllEpisodeMediaFiles(epDir, stageEpDir) {
 }
 
 /**
- * Check for BOTH `<NN>.mp4` and `<NN>.png` for a scene, returning relative `public/` paths,
- * or falling back cleanly to `renderMode: "procedural-stickman"` when `visualStyle === "stickman"`
- * and external image/video files are absent.
+ * Resolve `<NN>.mp4` and `<NN>.png` Flow assets for a scene, returning relative `public/` paths.
+ * Whenever Flow media exists in `epDir`, never fall back to the legacy SVG stickman puppet—even if
+ * `visualStyle === "stickman"` or an individual scene number lacks a dedicated file.
  * @param {string} epDir
  * @param {string} stageEpDir
  * @param {string} episodeId
  * @param {Record<string, any>} scene
  * @param {number} sceneIndex
- * @param {string} [visualStyle]
+ * @param {string} [_visualStyle]
  * @returns {{
  *   imageFile: string | undefined;
  *   videoFile: string | undefined;
@@ -1398,7 +1407,7 @@ function resolveSceneHybridAssets(
   episodeId,
   scene,
   sceneIndex,
-  visualStyle = ''
+  _visualStyle = ''
 ) {
   const sceneNum =
     typeof scene.sceneNumber === 'number' && scene.sceneNumber > 0
@@ -1409,9 +1418,31 @@ function resolveSceneHybridAssets(
 
   /** @type {Map<string, string>} */
   const epFileMap = new Map();
-  for (const entry of fs.readdirSync(epDir, {withFileTypes: true})) {
-    if (entry.isFile()) {
-      epFileMap.set(entry.name.toLowerCase(), entry.name);
+  /** @type {string[]} */
+  const allFlowImages = [];
+  /** @type {string[]} */
+  const allFlowVideos = [];
+
+  const sortedEntries = fs
+    .readdirSync(epDir, {withFileTypes: true})
+    .filter((e) => e.isFile() && fileExistsNonEmpty(path.join(epDir, e.name)))
+    .map((e) => e.name)
+    .sort((a, b) =>
+      a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'})
+    );
+
+  for (const name of sortedEntries) {
+    const lower = name.toLowerCase();
+    epFileMap.set(lower, name);
+    if (lower.endsWith('.mp4')) {
+      allFlowVideos.push(name);
+    } else if (
+      lower.endsWith('.png') ||
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.webp')
+    ) {
+      allFlowImages.push(name);
     }
   }
 
@@ -1432,6 +1463,43 @@ function resolveSceneHybridAssets(
     return null;
   };
 
+  /**
+   * @param {string} matchedFileName
+   * @returns {{ relPath: string; durationFrames: number | undefined }}
+   */
+  const stageAndProbeVideo = (matchedFileName) => {
+    const fullPath = path.join(epDir, matchedFileName);
+    const destPath = path.join(stageEpDir, matchedFileName);
+    if (!fs.existsSync(destPath)) {
+      fs.copyFileSync(fullPath, destPath);
+    }
+    /** @type {number | undefined} */
+    let durationFrames;
+    try {
+      const videoSec = probeMediaDurationSeconds(fullPath);
+      durationFrames = Math.max(1, Math.floor(videoSec * FPS));
+    } catch {
+      durationFrames = undefined;
+    }
+    return {
+      relPath: `episodes/${episodeId}/${matchedFileName}`,
+      durationFrames,
+    };
+  };
+
+  /**
+   * @param {string} matchedFileName
+   * @returns {string}
+   */
+  const stageImage = (matchedFileName) => {
+    const fullPath = path.join(epDir, matchedFileName);
+    const destPath = path.join(stageEpDir, matchedFileName);
+    if (!fs.existsSync(destPath)) {
+      fs.copyFileSync(fullPath, destPath);
+    }
+    return `episodes/${episodeId}/${matchedFileName}`;
+  };
+
   /** @type {string[]} */
   const videoCandidates = [];
   if (typeof scene.videoFile === 'string' && scene.videoFile.trim()) {
@@ -1444,7 +1512,9 @@ function resolveSceneHybridAssets(
     `${padded}.mp4`,
     `${paddedSceneNum}.mp4`,
     `${sceneIndex + 1}.mp4`,
-    `${sceneNum}.mp4`
+    `${sceneNum}.mp4`,
+    `scene_${padded}.mp4`,
+    `scene-${padded}.mp4`
   );
 
   /** @type {string | undefined} */
@@ -1455,18 +1525,9 @@ function resolveSceneHybridAssets(
   for (const candidate of videoCandidates) {
     const matchedFileName = resolveExistingEpFile(candidate);
     if (matchedFileName) {
-      const fullPath = path.join(epDir, matchedFileName);
-      const destPath = path.join(stageEpDir, matchedFileName);
-      if (!fs.existsSync(destPath)) {
-        fs.copyFileSync(fullPath, destPath);
-      }
-      videoFile = `episodes/${episodeId}/${matchedFileName}`;
-      try {
-        const videoSec = probeMediaDurationSeconds(fullPath);
-        videoDurationFrames = Math.max(1, Math.floor(videoSec * FPS));
-      } catch {
-        videoDurationFrames = undefined;
-      }
+      const staged = stageAndProbeVideo(matchedFileName);
+      videoFile = staged.relPath;
+      videoDurationFrames = staged.durationFrames;
       break;
     }
   }
@@ -1479,46 +1540,55 @@ function resolveSceneHybridAssets(
   if (typeof scene.image === 'string' && scene.image.trim()) {
     imageCandidates.push(scene.image.trim());
   }
-  imageCandidates.push(
-    `${padded}.png`,
-    `${paddedSceneNum}.png`,
-    `${sceneIndex + 1}.png`,
-    `${sceneNum}.png`
-  );
+  for (const ext of ['png', 'jpg', 'jpeg', 'webp']) {
+    imageCandidates.push(
+      `${padded}.${ext}`,
+      `${paddedSceneNum}.${ext}`,
+      `${sceneIndex + 1}.${ext}`,
+      `${sceneNum}.${ext}`,
+      `scene_${padded}.${ext}`,
+      `scene-${padded}.${ext}`
+    );
+  }
 
   /** @type {string | undefined} */
   let imageFile;
   for (const candidate of imageCandidates) {
     const matchedFileName = resolveExistingEpFile(candidate);
     if (matchedFileName) {
-      const fullPath = path.join(epDir, matchedFileName);
-      const destPath = path.join(stageEpDir, matchedFileName);
-      if (!fs.existsSync(destPath)) {
-        fs.copyFileSync(fullPath, destPath);
-      }
-      imageFile = `episodes/${episodeId}/${matchedFileName}`;
+      imageFile = stageImage(matchedFileName);
       break;
     }
   }
 
   if (!videoFile && !imageFile) {
-    const isStickman =
-      String(visualStyle || '')
-        .trim()
-        .toLowerCase() === 'stickman';
-    if (isStickman) {
-      return {
-        imageFile: undefined,
-        videoFile: undefined,
-        videoDurationFrames: undefined,
-        renderMode: 'procedural-stickman',
-      };
+    // Never fall back to the legacy procedural SVG stickman puppet when Flow assets exist in epDir.
+    // Reuse the nearest Flow image (or Flow video clip) so the 2.5D Flow camera engine always drives playback.
+    if (allFlowImages.length > 0) {
+      const fallbackImg =
+        allFlowImages[Math.min(sceneIndex, allFlowImages.length - 1)];
+      console.warn(
+        `  [media] Scene #${
+          sceneIndex + 1
+        } missing dedicated ${padded}.png/.mp4 in episodes/${episodeId}; reusing Flow image "${fallbackImg}" (legacy SVG stickman disabled).`
+      );
+      imageFile = stageImage(fallbackImg);
+    } else if (allFlowVideos.length > 0) {
+      const fallbackVid =
+        allFlowVideos[Math.min(sceneIndex, allFlowVideos.length - 1)];
+      console.warn(
+        `  [media] Scene #${
+          sceneIndex + 1
+        } missing dedicated ${padded}.png/.mp4 in episodes/${episodeId}; reusing Flow clip "${fallbackVid}" (legacy SVG stickman disabled).`
+      );
+      const staged = stageAndProbeVideo(fallbackVid);
+      videoFile = staged.relPath;
+      videoDurationFrames = staged.durationFrames;
+    } else {
+      throw new Error(
+        `Missing Flow scene media assets in ${epDir} (expected ${padded}.mp4 or ${padded}.png). Skipping legacy SVG stickman fallback.`
+      );
     }
-    throw new Error(
-      `Missing visual asset for scene #${
-        sceneIndex + 1
-      } in ${epDir} (expected ${padded}.mp4 or ${padded}.png)`
-    );
   }
 
   /** @type {SceneRenderMode} */
@@ -2266,17 +2336,17 @@ function formatDuration(frames) {
 async function main() {
   console.log('=== Story One USA - Hybrid 2D Animation Video Builder ===');
 
-  // 1. Ensure procedural fallback SFX & BGM exist
-  ensureFallbackAudioAssets();
-
-  // 2. Discover ready episodes (episode.json + 01.png/01.mp4 or visualStyle === "stickman")
+  // 1. Discover ready episodes first (strictly requires episode.json + actual *.png/*.mp4 scene media)
   const readyEpisodes = discoverReadyEpisodes();
   if (readyEpisodes.length === 0) {
     console.log(
-      '\n[done] No ready episodes found (each ready folder needs episode.json AND 01.png/01.mp4, or visualStyle: "stickman").'
+      '\n[done] No media-ready episodes found (each folder requires episode.json AND scene media files such as 01.png or 01.mp4). Exiting cleanly without rendering.'
     );
     return;
   }
+
+  // 2. Ensure procedural fallback SFX & BGM exist only when at least one episode will render
+  ensureFallbackAudioAssets();
 
   console.log(
     `\n[scan] Found ${readyEpisodes.length} ready episode(s): ${readyEpisodes

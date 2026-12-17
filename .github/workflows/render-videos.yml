@@ -5,7 +5,6 @@ on:
     branches:
       - main
     paths:
-      - 'episodes/**/episode.json'
       - 'episodes/**/*.png'
       - 'episodes/**/*.mp4'
   workflow_dispatch:
@@ -28,18 +27,110 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Verify target episode folder contains Flow scene media (*.png or *.mp4)
+        id: media_gate
+        env:
+          INPUT_EPISODE: ${{ github.event.inputs.episode || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob nocaseglob
+
+          folder_has_scene_media() {
+            local dir="$1"
+            [ -d "$dir" ] && [ -f "$dir/episode.json" ] || return 1
+            local media_files=("$dir"/*.png "$dir"/*.mp4)
+            [ ${#media_files[@]} -gt 0 ] || return 1
+            # Require at least one non-empty 01.png/1.png or 01.mp4/1.mp4 (or non-empty scene media file)
+            for f in "$dir"/01.png "$dir"/1.png "$dir"/01.mp4 "$dir"/1.mp4 "${media_files[@]}"; do
+              if [ -f "$f" ] && [ -s "$f" ]; then
+                return 0
+              fi
+            done
+            return 1
+          }
+
+          declare -a candidate_eps=()
+          if [ -n "${INPUT_EPISODE}" ]; then
+            IFS=',' read -r -a raw_eps <<< "${INPUT_EPISODE}"
+            for ep in "${raw_eps[@]}"; do
+              trimmed="$(echo "$ep" | xargs)"
+              [ -n "$trimmed" ] && candidate_eps+=("$trimmed")
+            done
+          elif [ "${EVENT_NAME}" = "push" ]; then
+            changed_media=""
+            if [ -n "${BEFORE_SHA}" ] && [ "${BEFORE_SHA}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              changed_media="$(git diff --name-only --diff-filter=AM "${BEFORE_SHA}" "${CURRENT_SHA}" -- 'episodes/**/*.png' 'episodes/**/*.mp4' || true)"
+            else
+              changed_media="$(git diff-tree --no-commit-id --name-only -r --diff-filter=AM "${CURRENT_SHA}" -- 'episodes/**/*.png' 'episodes/**/*.mp4' || true)"
+            fi
+
+            if [ -z "${changed_media}" ]; then
+              echo "[skip] Push did not add or update any episodes/**/*.png or episodes/**/*.mp4 files. Skipping render and Telegram delivery."
+              echo "should_render=false" >> "$GITHUB_OUTPUT"
+              echo "episode_filter=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            while IFS= read -r rel_path; do
+              [ -z "$rel_path" ] && continue
+              ep_name="$(echo "$rel_path" | cut -d'/' -f2)"
+              if [ -n "$ep_name" ] && [ -d "episodes/$ep_name" ]; then
+                already=0
+                for existing in "${candidate_eps[@]:-}"; do
+                  [ "$existing" = "$ep_name" ] && already=1 && break
+                done
+                [ "$already" -eq 0 ] && candidate_eps+=("$ep_name")
+              fi
+            done <<< "${changed_media}"
+          else
+            for d in episodes/*/; do
+              [ -d "$d" ] && candidate_eps+=("$(basename "$d")")
+            done
+          fi
+
+          declare -a verified_eps=()
+          for ep in "${candidate_eps[@]:-}"; do
+            [ -z "$ep" ] && continue
+            if folder_has_scene_media "episodes/$ep"; then
+              media_count=$(find "episodes/$ep" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.mp4' \) -size +0c | wc -l)
+              echo "[ready] episodes/$ep contains episode.json and ${media_count} non-empty scene media file(s)."
+              verified_eps+=("$ep")
+            else
+              echo "[skip] episodes/$ep is missing episode.json or scene media files (*.png / *.mp4)."
+            fi
+          done
+
+          if [ ${#verified_eps[@]} -eq 0 ]; then
+            echo "[skip] No target episode folders contain both episode.json and scene media files (*.png or *.mp4). Exiting cleanly without rendering or sending to Telegram."
+            echo "should_render=false" >> "$GITHUB_OUTPUT"
+            echo "episode_filter=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          joined_filter="$(IFS=','; echo "${verified_eps[*]}")"
+          echo "should_render=true" >> "$GITHUB_OUTPUT"
+          echo "episode_filter=${joined_filter}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
+        if: steps.media_gate.outputs.should_render == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: Set up Python
+        if: steps.media_gate.outputs.should_render == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install FFmpeg and Headless Chrome system libraries
+        if: steps.media_gate.outputs.should_render == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -63,17 +154,21 @@ jobs:
           sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
 
       - name: Install Python edge-tts and gTTS
+        if: steps.media_gate.outputs.should_render == 'true'
         run: pip install --upgrade edge-tts gTTS
 
       - name: Install Node packages
+        if: steps.media_gate.outputs.should_render == 'true'
         run: npm install
 
-      - name: Render ready episodes (1920x1080, 30fps, H.264 CRF 23 fast)
+      - name: Render ready episodes (1080x1920, 30fps, H.264 CRF 23 fast)
+        if: steps.media_gate.outputs.should_render == 'true'
         env:
-          EPISODE_FILTER: ${{ github.event.inputs.episode || '' }}
+          EPISODE_FILTER: ${{ steps.media_gate.outputs.episode_filter }}
         run: node scripts/build-batch.mjs
 
       - name: Upload rendered MP4s as GitHub Workflow Artifacts (7-day retention)
+        if: steps.media_gate.outputs.should_render == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: rendered-videos-${{ github.run_number }}
@@ -82,6 +177,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Deliver rendered MP4s to Telegram
+        if: steps.media_gate.outputs.should_render == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

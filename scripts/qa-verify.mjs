@@ -119,10 +119,20 @@ function auditEpisodeSchemas() {
 
     const files = fs
       .readdirSync(epDir, {withFileTypes: true})
-      .filter((d) => d.isFile())
+      .filter((d) => {
+        if (!d.isFile()) {
+          return false;
+        }
+        try {
+          return fs.statSync(path.join(epDir, d.name)).size > 0;
+        } catch {
+          return false;
+        }
+      })
       .map((d) => d.name.toLowerCase());
     const mp4Count = files.filter((n) => n.endsWith('.mp4')).length;
     const pngCount = files.filter((n) => n.endsWith('.png')).length;
+    const mediaReady = mp4Count + pngCount > 0;
 
     let emptyNarrationCount = 0;
     let dutchTiltCount = 0;
@@ -187,7 +197,7 @@ function auditEpisodeSchemas() {
 
     console.log(
       `[qa:episode] episodes/${folder}/episode.json OK (${config.scenes.length} scenes, ` +
-        `assets: ${mp4Count} mp4 / ${pngCount} png, style: ${
+        `assets: ${mp4Count} mp4 / ${pngCount} png, mediaReady: ${mediaReady}, style: ${
           config.visualStyle || 'editorial-2d'
         })${noteSuffix}`
     );
